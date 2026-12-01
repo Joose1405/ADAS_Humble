@@ -1,4 +1,0 @@
-source;share/v2v_msgs/local_setup.bash
-source;share/v2v_msgs/local_setup.dsv
-source;share/v2v_msgs/local_setup.sh
-source;share/v2v_msgs/local_setup.zsh

@@ -1,1 +1,0 @@
-/root/humble_ws/src/guardian_can_bridge/launch/guardian_can_bridge.launch.py

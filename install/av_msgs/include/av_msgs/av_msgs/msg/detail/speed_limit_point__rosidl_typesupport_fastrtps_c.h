@@ -1,1 +1,0 @@
-/root/humble_ws/build/av_msgs/rosidl_typesupport_fastrtps_c/av_msgs/msg/detail/speed_limit_point__rosidl_typesupport_fastrtps_c.h

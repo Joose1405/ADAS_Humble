@@ -1,1 +1,0 @@
-/root/humble_ws/src/guardian_msgs/msg/ZoneSpeedLimit.msg

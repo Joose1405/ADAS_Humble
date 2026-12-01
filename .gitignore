@@ -1,0 +1,8 @@
+# Salidas de colcon (se generan con colcon build)
+build/
+install/
+log/
+
+# Python
+__pycache__/
+*.py[cod]

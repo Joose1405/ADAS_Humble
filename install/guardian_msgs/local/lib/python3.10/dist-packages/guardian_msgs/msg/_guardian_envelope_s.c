@@ -1,1 +1,0 @@
-/root/humble_ws/build/guardian_msgs/rosidl_generator_py/guardian_msgs/msg/_guardian_envelope_s.c

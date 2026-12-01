@@ -1,1 +1,0 @@
-/root/humble_ws/build/av_msgs/rosidl_generator_c/av_msgs/msg/detail/path_status__type_support.h

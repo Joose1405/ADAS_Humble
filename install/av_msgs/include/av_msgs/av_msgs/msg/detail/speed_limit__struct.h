@@ -1,1 +1,0 @@
-/root/humble_ws/build/av_msgs/rosidl_generator_c/av_msgs/msg/detail/speed_limit__struct.h

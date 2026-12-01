@@ -1,1 +1,0 @@
-/root/humble_ws/build/av_msgs/rosidl_typesupport_introspection_c/av_msgs/msg/detail/heartbeat__rosidl_typesupport_introspection_c.h

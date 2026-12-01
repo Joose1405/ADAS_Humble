@@ -1,1 +1,0 @@
-/root/humble_ws/build/guardian_msgs/rosidl_generator_c/guardian_msgs/msg/detail/adas_model_status__struct.h

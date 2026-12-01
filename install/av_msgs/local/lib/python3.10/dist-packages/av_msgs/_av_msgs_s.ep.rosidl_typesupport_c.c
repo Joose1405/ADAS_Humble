@@ -1,1 +1,0 @@
-/root/humble_ws/build/av_msgs/rosidl_generator_py/av_msgs/_av_msgs_s.ep.rosidl_typesupport_c.c

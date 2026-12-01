@@ -1,4 +1,0 @@
-[console_scripts]
-can_speed_node = can_speed_bridge.can_speed_node:main
-speed_monitor_node = can_speed_bridge.speed_monitor_node:main
-

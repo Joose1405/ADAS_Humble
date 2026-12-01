@@ -1,8 +1,0 @@
-msg/AdasModelStatus.idl
-msg/AdasModelStatus.msg
-msg/GuardianEnvelope.idl
-msg/GuardianEnvelope.msg
-msg/SteeringLimits.idl
-msg/SteeringLimits.msg
-msg/ZoneSpeedLimit.idl
-msg/ZoneSpeedLimit.msg

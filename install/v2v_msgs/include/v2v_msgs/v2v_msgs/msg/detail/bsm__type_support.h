@@ -1,1 +1,0 @@
-/root/humble_ws/build/v2v_msgs/rosidl_generator_c/v2v_msgs/msg/detail/bsm__type_support.h

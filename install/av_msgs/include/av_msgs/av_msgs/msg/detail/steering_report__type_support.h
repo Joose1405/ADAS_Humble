@@ -1,1 +1,0 @@
-/root/humble_ws/build/av_msgs/rosidl_generator_c/av_msgs/msg/detail/steering_report__type_support.h

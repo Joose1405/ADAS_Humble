@@ -1,1 +1,0 @@
-/root/humble_ws/src/guardian_supervisor/scripts/xbox_custom_teleop.py

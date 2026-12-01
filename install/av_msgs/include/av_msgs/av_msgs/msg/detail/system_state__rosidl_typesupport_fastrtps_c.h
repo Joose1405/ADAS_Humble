@@ -1,1 +1,0 @@
-/root/humble_ws/build/av_msgs/rosidl_typesupport_fastrtps_c/av_msgs/msg/detail/system_state__rosidl_typesupport_fastrtps_c.h

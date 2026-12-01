@@ -1,1 +1,0 @@
-/root/humble_ws/build/av_msgs/rosidl_generator_cpp/av_msgs/msg/detail/speed_limit_point__type_support.hpp

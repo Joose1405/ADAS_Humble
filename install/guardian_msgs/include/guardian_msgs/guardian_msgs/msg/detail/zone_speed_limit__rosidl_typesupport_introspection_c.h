@@ -1,1 +1,0 @@
-/root/humble_ws/build/guardian_msgs/rosidl_typesupport_introspection_c/guardian_msgs/msg/detail/zone_speed_limit__rosidl_typesupport_introspection_c.h

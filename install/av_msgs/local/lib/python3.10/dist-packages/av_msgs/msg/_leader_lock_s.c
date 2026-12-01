@@ -1,1 +1,0 @@
-/root/humble_ws/build/av_msgs/rosidl_generator_py/av_msgs/msg/_leader_lock_s.c

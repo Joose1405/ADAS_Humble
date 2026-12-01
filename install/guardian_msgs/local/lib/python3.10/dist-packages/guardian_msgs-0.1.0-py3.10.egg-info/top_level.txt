@@ -1,1 +1,0 @@
-/root/humble_ws/build/guardian_msgs/ament_cmake_python/guardian_msgs/guardian_msgs.egg-info/top_level.txt

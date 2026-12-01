@@ -1,1 +1,0 @@
-/root/humble_ws/build/v2v_msgs/rosidl_generator_rs/v2v_msgs/rust/src/msg/rmw.rs

@@ -1,6 +1,0 @@
-{
-  "package_name": "v2v_msgs",
-  "non_idl_tuples": [
-    "/root/humble_ws/src/v2v_msgs:msg/BSM.msg"
-  ]
-}

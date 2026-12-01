@@ -1,9 +1,0 @@
-{
-  "package_name": "guardian_msgs",
-  "non_idl_tuples": [
-    "/root/humble_ws/src/guardian_msgs:msg/GuardianEnvelope.msg",
-    "/root/humble_ws/src/guardian_msgs:msg/AdasModelStatus.msg",
-    "/root/humble_ws/src/guardian_msgs:msg/ZoneSpeedLimit.msg",
-    "/root/humble_ws/src/guardian_msgs:msg/SteeringLimits.msg"
-  ]
-}

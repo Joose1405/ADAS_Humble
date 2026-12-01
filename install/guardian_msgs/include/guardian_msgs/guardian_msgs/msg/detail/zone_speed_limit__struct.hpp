@@ -1,1 +1,0 @@
-/root/humble_ws/build/guardian_msgs/rosidl_generator_cpp/guardian_msgs/msg/detail/zone_speed_limit__struct.hpp

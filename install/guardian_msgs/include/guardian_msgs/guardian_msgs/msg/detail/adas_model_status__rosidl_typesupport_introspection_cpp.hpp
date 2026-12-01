@@ -1,1 +1,0 @@
-/root/humble_ws/build/guardian_msgs/rosidl_typesupport_introspection_cpp/guardian_msgs/msg/detail/adas_model_status__rosidl_typesupport_introspection_cpp.hpp

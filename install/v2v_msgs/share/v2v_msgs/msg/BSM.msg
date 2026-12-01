@@ -1,1 +1,0 @@
-/root/humble_ws/src/v2v_msgs/msg/BSM.msg
