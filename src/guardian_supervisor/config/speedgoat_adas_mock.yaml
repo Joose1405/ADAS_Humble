@@ -1,0 +1,53 @@
+# Speedgoat ADAS SIMULADO (modelo de prueba, lazo abierto). Nombre del nodo: speedgoat_adas_mock
+# Todo lo marcado [PENDIENTE] es una PROPUESTA sin aprobar por el equipo del vehiculo.
+# NOTA: replay_open_loop.launch.py siempre sobreescribe max_longitudinal_speed_mps y brake_margin_mps
+# con los valores efectivos del Guardian (deben coincidir); si lanzas el nodo a mano, mantenlos iguales.
+speedgoat_adas_mock:
+  ros__parameters:
+    # ---------------- bandera del "supervisor" simulado ----------------
+    adas_enable: true                  # valor inicial; se cambia en vivo por /sim/adas_enable
+    autonomous: false                  # se cambia en vivo por /sim/autonomous
+
+    # ---------------- frescura de la envolvente ----------------
+    t_env_ms: 100.0                    # [PENDIENTE] sin avance valido del contador -> perdida de comunicacion
+    startup_grace_s: 10.0              # [PENDIENTE, prueba] gracia tras la primera habilitacion sin envolvente
+    reenable_grace_s: 0.5              # [PENDIENTE] gracia tras re-habilitar con una envolvente ya conocida
+    counter_max_jump: 100              # [PENDIENTE] salto maximo valido del contador (mod 65536)
+    counter_resync_count: 3            # [PENDIENTE] avances consecutivos para confiar tras arranque/salto
+
+    # ---------------- modo limitado propio (perdida de comunicacion) ----------------
+    max_longitudinal_speed_mps: 13.89  # debe coincidir con el Guardian
+    brake_margin_mps: 1.39             # = max - smoothing_start del Guardian
+    speed_floor_mps: 4.0               # [PENDIENTE, marcador de posicion] calibracion PROPIA del Speedgoat
+    limp_decel_mps2: 1.0               # [PENDIENTE]
+    recover_hold_s: 1.0                # [PENDIENTE]
+
+    # ---------------- freno ----------------
+    brake_max_mps2: 1.0                # [PENDIENTE] limite propio de la solicitud
+    brake_jerk_onset_mps3: 3.0         # [PENDIENTE]
+    brake_jerk_release_mps3: 2.0       # [PENDIENTE]
+    driver_brake_source: "driver_braking"   # "driver_braking" (/spdg/driver_braking, 0/1) | "brake_bar" | "none"
+    driver_braking_topic: "/spdg/driver_braking"
+    driver_brake_bar_topic: "/spdg/brake"   # solo con brake_bar: histeresis sobre la presion [bar]
+    driver_brake_on_bar: 12.0               # datos del equipo
+    driver_brake_off_bar: 4.0
+    driver_brake_timeout_ms: 500.0          # las senales del bag llegan a 10 Hz
+    # Estado del Speedgoat dentro del bag: current_state == 3 (AUTONOMOUS) => el modelo descarta la envolvente
+    autonomous_source: "spdg_state"         # "spdg_state" | "none"
+    autonomous_state_topic: "/spdg/status/current_state"
+    autonomous_state_value: 3.0
+
+    # ---------------- entradas ----------------
+    envelope_topic: "/guardian/envelope"
+    speed_source: "bsm"                # "bsm" | "can" (con mapa) | "can_raw" (/spdg/vehicle_speed sin corregir, km/h)
+    bsm_topic: "/v2v/bsm"
+    can_speed_topic: "/spdg/vehicle_speed"
+    can_speed_map: "0:0, 60.7:58.3, 100:97.6"
+    speed_timeout_ms: 200.0
+    reset_topic: "/guardian/reset"
+
+    # ---------------- salidas (todas de prueba, bajo /sim) ----------------
+    status_topic: "/sim/speedgoat/status"
+    brake_request_topic: "/sim/speedgoat/brake_request"
+    publish_rate_hz: 100.0
+    results_dir: ""                    # carpeta de los CSV ("" = no registrar); el launch la define

@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "guardian_msgs__py",
+		"source" : "/root/humble_ws/build/guardian_msgs/guardian_msgs__py"
+	}
+}

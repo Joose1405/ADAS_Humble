@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "v2v_msgs__rs",
+		"source" : "/root/humble_ws/build/v2v_msgs/v2v_msgs__rs"
+	}
+}

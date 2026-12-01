@@ -1,0 +1,14 @@
+{
+	"backtraceGraph" : 
+	{
+		"commands" : [],
+		"files" : [],
+		"nodes" : []
+	},
+	"installers" : [],
+	"paths" : 
+	{
+		"build" : "av_msgs__rs",
+		"source" : "/root/humble_ws/build/av_msgs/av_msgs__rs"
+	}
+}

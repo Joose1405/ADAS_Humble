@@ -1,0 +1,97 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-ad50c9b72a262c4a5bd0.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4
+					]
+				}
+			],
+			"name" : "",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0
+					],
+					"name" : "guardian_can_bridge",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "guardian_can_bridge_node::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-guardian_can_bridge_node-02202f30a8ef4126ae9b.json",
+					"name" : "guardian_can_bridge_node",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "guardian_can_bridge_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-guardian_can_bridge_uninstall-9e08653850c219898b50.json",
+					"name" : "guardian_can_bridge_uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "test_brake_can_codec::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-test_brake_can_codec-1cda274192b6d0b9aa71.json",
+					"name" : "test_brake_can_codec",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "test_lateral_can_codec::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-test_lateral_can_codec-f45e273aaf924765779a.json",
+					"name" : "test_lateral_can_codec",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-1e2bfe821bd006db0b02.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/root/humble_ws/build/guardian_can_bridge",
+		"source" : "/root/humble_ws/src/guardian_can_bridge"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

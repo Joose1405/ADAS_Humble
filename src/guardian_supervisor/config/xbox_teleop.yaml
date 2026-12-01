@@ -1,0 +1,11 @@
+/**:
+  ros__parameters:
+    axis_linear:
+      x: 5             # Stick izquierdo vertical (adelante / atrás)
+    scale_linear:
+      x: 20.0          # Permite demandar hasta 20 m/s (~72 km/h) para retar al supervisor
+    axis_angular:
+      yaw: 0           # Stick derecho horizontal (giro)
+    scale_angular:
+      yaw: 1.0         # rad/s
+    enable_button: 4   # Botón LB (Deadman switch: debes mantenerlo presionado para avanzar)

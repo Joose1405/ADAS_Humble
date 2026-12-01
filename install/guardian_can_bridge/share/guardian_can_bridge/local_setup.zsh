@@ -1,0 +1,1 @@
+/root/humble_ws/build/guardian_can_bridge/ament_cmake_environment_hooks/local_setup.zsh

@@ -1,0 +1,57 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from av_msgs/msg/AutonomyEnable.msg
+// generated code does not contain a copyright notice
+
+#include "std_msgs/msg/Header.idl"
+
+module av_msgs {
+  module msg {
+    @verbatim (language="comment", text=
+      "The dead-man, and the two actuation gates. Published ONLY by the supervisor;" "\n"
+      "no other node may generate, regenerate or modify it. vehicle_interface" "\n"
+      "forwards it verbatim." "\n"
+      "" "\n"
+      "Ceasing to publish is the primary disengagement mechanism. It signals" "\n"
+      "supervisor LIVENESS, not system health: the supervisor keeps publishing" "\n"
+      "through degraded coast and hand-back, because those need the authority this" "\n"
+      "message grants." "\n"
+      "" "\n"
+      "TWO GATES, ONE COUNTER, ONE DEAD-MAN. Losing the heartbeat drops both, so" "\n"
+      "the hard chain is unchanged by the split." "\n"
+      "" "\n"
+      "  relays_enable      -> spdg_enable_relays.   Energise the actuators." "\n"
+      "  autonomous_enable  -> sys_autonomous_enable. Execute AV commands." "\n"
+      "" "\n"
+      "autonomous_enable IS A COMMAND-SOURCE SELECTOR, not an enable. With relays" "\n"
+      "closed and it false, the Speedgoat drives the actuators to follow the BACKUP" "\n"
+      "DRIVER's speed and steering inputs -- energised but transparent. The driver" "\n"
+      "is still driving. Setting it true switches the command source from the" "\n"
+      "driver to the AV stack." "\n"
+      "" "\n"
+      "Two consequences worth stating, because they are not obvious:" "\n"
+      "" "\n"
+      "  1. Being armed while waiting for the operator is benign. The exposure in" "\n"
+      "     READY is not \"live actuators with a speed cap the PC politely asks" "\n"
+      "     for\"; it is \"actuators mirroring the driver\", enforced in the" "\n"
+      "     real-time target." "\n"
+      "" "\n"
+      "  2. Disengagement is not a drop to unpowered. Clearing autonomous_enable" "\n"
+      "     returns the actuators to driver-following immediately, which is the" "\n"
+      "     behaviour of an ordinary ACC disengage rather than an uncommanded" "\n"
+      "     vehicle. Relays can then open at leisure." "\n"
+      "" "\n"
+      "INVARIANT: autonomous_enable MUST NOT be true while relays_enable is false." "\n"
+      "The reverse is normal and is the whole point of the split.")
+    struct AutonomyEnable {
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "MUST increment every message")
+      uint16 counter;
+
+      boolean relays_enable;
+
+      boolean autonomous_enable;
+    };
+  };
+};

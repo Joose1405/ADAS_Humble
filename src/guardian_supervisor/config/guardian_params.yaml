@@ -1,0 +1,9 @@
+guardian_supervisor_node:
+  ros__parameters:
+    max_longitudinal_speed_mps: 13.89  # 50 km/h (REQ-GD-02)
+    max_reverse_speed_mps: 5.56        # 20 km/h (REQ-GD-02)
+    max_lateral_accel_mps2: 2.94       # 0.3g (REQ-GD-03)
+    ttc_warning_threshold_s: 2.0       # Alerta preventiva (REQ-GD-07)
+    ttc_critical_threshold_s: 1.5      # Disparo de freno de emergencia (REQ-GD-04)
+    heartbeat_timeout_ms: 100          # Timeout de percepción (REQ-GD-09)
+    supervision_frequency_hz: 50.0     # Ciclo de supervisión (REQ-GD-01)

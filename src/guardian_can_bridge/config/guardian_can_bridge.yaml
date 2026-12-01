@@ -1,0 +1,16 @@
+# Puente ROS -> CAN de la asistencia lateral. Nombre del nodo: guardian_can_bridge
+# Todo lo marcado [PENDIENTE] o PROPUESTO esta sin aprobar por el equipo de la Speedgoat.
+guardian_can_bridge:
+  ros__parameters:
+    steering_limits_topic: "/guardian/steering_limits"   # lo publica el Guardian
+    can_topic: "/to_can_bus"          # can_msgs/Frame que toma el driver CAN del PC (ros2_socketcan). [PENDIENTE: confirmar canal fisico]
+    can_id: 201                       # PROPUESTO (pc_lat_limits); confirmar que esta libre con la Speedgoat
+    period_s: 0.02                    # 20 ms (GenMsgCycleTime del DBC)
+    msg_timeout_s: 0.1                # sin mensaje del Guardian por mas de esto -> valid=0. [PENDIENTE]
+
+    # ---- trama de freno (pc_adas_brake): solo brake_request del Guardian ----
+    send_lateral_frame: true          # false = no manda la trama 201
+    send_brake_frame: false           # false por defecto: se habilita a proposito cuando la Speedgoat este lista
+    envelope_topic: "/guardian/envelope"
+    brake_can_id: 202                 # PROPUESTO (pc_adas_brake); confirmar que esta libre con la Speedgoat
+    brake_msg_timeout_s: 0.1          # sin envolvente por mas de esto -> valid=0 y contador congelado. [PENDIENTE]

@@ -1,0 +1,63 @@
+[0.000000] (-) TimerEvent: {}
+[0.000171] (guardian_can_bridge) JobQueued: {'identifier': 'guardian_can_bridge', 'dependencies': OrderedDict([('guardian_msgs', '/root/humble_ws/install/guardian_msgs'), ('guardian_can_bridge', '/root/humble_ws/install/guardian_can_bridge')])}
+[0.000231] (guardian_supervisor) JobQueued: {'identifier': 'guardian_supervisor', 'dependencies': OrderedDict([('av_msgs', '/root/humble_ws/install/av_msgs'), ('guardian_msgs', '/root/humble_ws/install/guardian_msgs'), ('v2v_msgs', '/root/humble_ws/install/v2v_msgs'), ('guardian_supervisor', '/root/humble_ws/install/guardian_supervisor')])}
+[0.000316] (guardian_can_bridge) JobStarted: {'identifier': 'guardian_can_bridge'}
+[0.007515] (guardian_supervisor) JobStarted: {'identifier': 'guardian_supervisor'}
+[0.029640] (guardian_can_bridge) Command: {'cmd': ['/usr/bin/ctest', '-C', 'Release', '-D', 'ExperimentalTest', '--no-compress-output', '-V', '--force-new-ctest-process'], 'cwd': '/root/humble_ws/build/guardian_can_bridge', 'env': OrderedDict([('HOSTNAME', 'jose-a-Katana'), ('SHLVL', '1'), ('LD_LIBRARY_PATH', '/root/humble_ws/install/guardian_msgs/lib:/root/humble_ws/install/v2v_msgs/lib:/root/humble_ws/install/av_msgs/lib:/opt/ros/humble/opt/rviz_ogre_vendor/lib:/opt/ros/humble/lib/x86_64-linux-gnu:/opt/ros/humble/lib'), ('HOME', '/root'), ('OLDPWD', '/'), ('ROS_PYTHON_VERSION', '3'), ('COLCON_PREFIX_PATH', '/root/humble_ws/install'), ('ROS_DISTRO', 'humble'), ('_', '/usr/bin/colcon'), ('ROS_VERSION', '2'), ('TERM', 'xterm'), ('ROS_LOCALHOST_ONLY', '0'), ('QT_X11_NO_MITSHM', '1'), ('PATH', '/opt/ros/humble/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin'), ('DISPLAY', ':0'), ('LANG', 'C.UTF-8'), ('LS_COLORS', 'rs=0:di=01;34:ln=01;36:mh=00:pi=40;33:so=01;35:do=01;35:bd=40;33;01:cd=40;33;01:or=40;31;01:mi=00:su=37;41:sg=30;43:ca=30;41:tw=30;42:ow=34;42:st=37;44:ex=01;32:*.tar=01;31:*.tgz=01;31:*.arc=01;31:*.arj=01;31:*.taz=01;31:*.lha=01;31:*.lz4=01;31:*.lzh=01;31:*.lzma=01;31:*.tlz=01;31:*.txz=01;31:*.tzo=01;31:*.t7z=01;31:*.zip=01;31:*.z=01;31:*.dz=01;31:*.gz=01;31:*.lrz=01;31:*.lz=01;31:*.lzo=01;31:*.xz=01;31:*.zst=01;31:*.tzst=01;31:*.bz2=01;31:*.bz=01;31:*.tbz=01;31:*.tbz2=01;31:*.tz=01;31:*.deb=01;31:*.rpm=01;31:*.jar=01;31:*.war=01;31:*.ear=01;31:*.sar=01;31:*.rar=01;31:*.alz=01;31:*.ace=01;31:*.zoo=01;31:*.cpio=01;31:*.7z=01;31:*.rz=01;31:*.cab=01;31:*.wim=01;31:*.swm=01;31:*.dwm=01;31:*.esd=01;31:*.jpg=01;35:*.jpeg=01;35:*.mjpg=01;35:*.mjpeg=01;35:*.gif=01;35:*.bmp=01;35:*.pbm=01;35:*.pgm=01;35:*.ppm=01;35:*.tga=01;35:*.xbm=01;35:*.xpm=01;35:*.tif=01;35:*.tiff=01;35:*.png=01;35:*.svg=01;35:*.svgz=01;35:*.mng=01;35:*.pcx=01;35:*.mov=01;35:*.mpg=01;35:*.mpeg=01;35:*.m2v=01;35:*.mkv=01;35:*.webm=01;35:*.webp=01;35:*.ogm=01;35:*.mp4=01;35:*.m4v=01;35:*.mp4v=01;35:*.vob=01;35:*.qt=01;35:*.nuv=01;35:*.wmv=01;35:*.asf=01;35:*.rm=01;35:*.rmvb=01;35:*.flc=01;35:*.avi=01;35:*.fli=01;35:*.flv=01;35:*.gl=01;35:*.dl=01;35:*.xcf=01;35:*.xwd=01;35:*.yuv=01;35:*.cgm=01;35:*.emf=01;35:*.ogv=01;35:*.ogx=01;35:*.aac=00;36:*.au=00;36:*.flac=00;36:*.m4a=00;36:*.mid=00;36:*.midi=00;36:*.mka=00;36:*.mp3=00;36:*.mpc=00;36:*.ogg=00;36:*.ra=00;36:*.wav=00;36:*.oga=00;36:*.opus=00;36:*.spx=00;36:*.xspf=00;36:'), ('AMENT_PREFIX_PATH', '/root/humble_ws/install/guardian_supervisor:/root/humble_ws/install/v2v_msgs:/root/humble_ws/install/guardian_can_bridge:/root/humble_ws/install/av_msgs:/root/humble_ws/install/guardian_msgs:/root/humble_ws/install/can_speed_bridge:/opt/ros/humble'), ('PWD', '/root/humble_ws/build/guardian_can_bridge'), ('LC_ALL', 'C.UTF-8'), ('PYTHONPATH', '/root/humble_ws/install/v2v_msgs/local/lib/python3.10/dist-packages:/root/humble_ws/install/av_msgs/local/lib/python3.10/dist-packages:/root/humble_ws/install/guardian_msgs/local/lib/python3.10/dist-packages:/root/humble_ws/build/can_speed_bridge:/root/humble_ws/install/can_speed_bridge/lib/python3.10/site-packages:/opt/ros/humble/lib/python3.10/site-packages:/opt/ros/humble/local/lib/python3.10/dist-packages'), ('COLCON', '1'), ('CMAKE_PREFIX_PATH', '/root/humble_ws/install/guardian_can_bridge:/root/humble_ws/install/guardian_msgs:/root/humble_ws/install/guardian_supervisor:/root/humble_ws/install/v2v_msgs:/root/humble_ws/install/av_msgs')]), 'shell': False}
+[0.032477] (guardian_supervisor) JobEnded: {'identifier': 'guardian_supervisor', 'rc': 0}
+[0.041273] (guardian_can_bridge) StdoutLine: {'line': b'UpdateCTestConfiguration  from :/root/humble_ws/build/guardian_can_bridge/CTestConfiguration.ini\n'}
+[0.041604] (guardian_can_bridge) StdoutLine: {'line': b'Parse Config file:/root/humble_ws/build/guardian_can_bridge/CTestConfiguration.ini\n'}
+[0.041733] (guardian_can_bridge) StdoutLine: {'line': b'   Site: jose-a-Katana\n'}
+[0.041839] (guardian_can_bridge) StdoutLine: {'line': b'   Build name: (empty)\n'}
+[0.042033] (guardian_can_bridge) StdoutLine: {'line': b' Add coverage exclude regular expressions.\n'}
+[0.042149] (guardian_can_bridge) StdoutLine: {'line': b'Create new tag: 20261127-0018 - Experimental\n'}
+[0.042236] (guardian_can_bridge) StdoutLine: {'line': b'UpdateCTestConfiguration  from :/root/humble_ws/build/guardian_can_bridge/CTestConfiguration.ini\n'}
+[0.042323] (guardian_can_bridge) StdoutLine: {'line': b'Parse Config file:/root/humble_ws/build/guardian_can_bridge/CTestConfiguration.ini\n'}
+[0.042416] (guardian_can_bridge) StdoutLine: {'line': b'Test project /root/humble_ws/build/guardian_can_bridge\n'}
+[0.042506] (guardian_can_bridge) StdoutLine: {'line': b'Constructing a list of tests\n'}
+[0.042639] (guardian_can_bridge) StdoutLine: {'line': b'Done constructing a list of tests\n'}
+[0.042815] (guardian_can_bridge) StdoutLine: {'line': b'Updating test list for fixtures\n'}
+[0.042906] (guardian_can_bridge) StdoutLine: {'line': b'Added 0 tests to meet fixture requirements\n'}
+[0.042989] (guardian_can_bridge) StdoutLine: {'line': b'Checking test dependency graph...\n'}
+[0.043078] (guardian_can_bridge) StdoutLine: {'line': b'Checking test dependency graph end\n'}
+[0.043163] (guardian_can_bridge) StdoutLine: {'line': b'test 1\n'}
+[0.043242] (guardian_can_bridge) StdoutLine: {'line': b'    Start 1: test_lateral_can_codec\n'}
+[0.043321] (guardian_can_bridge) StdoutLine: {'line': b'\n'}
+[0.043401] (guardian_can_bridge) StdoutLine: {'line': b'1: Test command: /usr/bin/python3 "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/root/humble_ws/build/guardian_can_bridge/test_results/guardian_can_bridge/test_lateral_can_codec.xml" "--package-name" "guardian_can_bridge" "--generate-result-on-success" "--command" "/root/humble_ws/build/guardian_can_bridge/test_lateral_can_codec"\n'}
+[0.043497] (guardian_can_bridge) StdoutLine: {'line': b'1: Test timeout computed to be: 60\n'}
+[0.099511] (-) TimerEvent: {}
+[0.102771] (guardian_can_bridge) StdoutLine: {'line': b"1: -- run_test.py: invoking following command in '/root/humble_ws/build/guardian_can_bridge':\n"}
+[0.102870] (guardian_can_bridge) StdoutLine: {'line': b'1:  - /root/humble_ws/build/guardian_can_bridge/test_lateral_can_codec\n'}
+[0.103575] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    caso normal codifica sin forzar valid\n'}
+[0.103616] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    ID 201, DLC 8\n'}
+[0.103648] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    contador copiado\n'}
+[0.103675] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    lat_enable y valid\n'}
+[0.103702] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    lim_left ~ +29.79 grados\n'}
+[0.103728] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    lim_right ~ -29.79 grados (signo negativo)\n'}
+[0.103755] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    zone_left al 80 %\n'}
+[0.103786] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    zone_right al 80 %\n'}
+[0.103815] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    truncado hacia el centro: nunca mas lejos que el limite real\n'}
+[0.103843] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    orden zona <= limite se conserva\n'}
+[0.103871] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    contador 255 y lat_enable=0, valid=1 (rango de velocidad)\n'}
+[0.103903] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    limite 0 -> 0\n'}
+[0.103930] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    zona > limite -> valid=0 y limites en 0\n'}
+[0.103955] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    NaN -> valid=0\n'}
+[0.103981] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    limite izquierdo negativo -> valid=0\n'}
+[0.104007] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    fuera de +-40.96 grados -> valid=0 (no satura en silencio)\n'}
+[0.104034] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    valid=0 del Guardian pasa tal cual y lat_enable se conserva\n'}
+[0.104063] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    sin mensajes: todo en cero (sin asistencia ni falla)\n'}
+[0.104092] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    mensaje fresco: pasa\n'}
+[0.104118] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    mensaje vencido: valid=0, lat_enable y contador congelado se conservan\n'}
+[0.104144] (guardian_can_bridge) StdoutLine: {'line': b'1:   ok:    trama vencida: contador 42 quieto, valid=0, lat_enable=1\n'}
+[0.104169] (guardian_can_bridge) StdoutLine: {'line': b'1: FRAME 0C 03 F3 D0 F0 C3 D0 F3\n'}
+[0.104194] (guardian_can_bridge) StdoutLine: {'line': b'1: TODO OK\n'}
+[0.104220] (guardian_can_bridge) StdoutLine: {'line': b'1: -- run_test.py: return code 0\n'}
+[0.104245] (guardian_can_bridge) StdoutLine: {'line': b"1: -- run_test.py: generate result file '/root/humble_ws/build/guardian_can_bridge/test_results/guardian_can_bridge/test_lateral_can_codec.xml' with successful test\n"}
+[0.110777] (guardian_can_bridge) StdoutLine: {'line': b'1/1 Test #1: test_lateral_can_codec ...........   Passed    0.07 sec\n'}
+[0.110971] (guardian_can_bridge) StdoutLine: {'line': b'\n'}
+[0.111004] (guardian_can_bridge) StdoutLine: {'line': b'\x1b[0;32m100% tests passed\x1b[0;0m, 0 tests failed\x1b[0;0m out of 1\n'}
+[0.111033] (guardian_can_bridge) StdoutLine: {'line': b'\n'}
+[0.111064] (guardian_can_bridge) StdoutLine: {'line': b'Total Test time (real) =   0.07 sec\n'}
+[0.115480] (guardian_can_bridge) CommandEnded: {'returncode': 0}
+[0.115683] (guardian_can_bridge) JobEnded: {'identifier': 'guardian_can_bridge', 'rc': 0}
+[0.116019] (-) EventReactorShutdown: {}

@@ -1,0 +1,115 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from av_msgs/msg/VehicleStatus.msg
+// generated code does not contain a copyright notice
+
+#include "std_msgs/msg/Header.idl"
+
+module av_msgs {
+  module msg {
+    module VehicleStatus_Constants {
+      @verbatim (language="comment", text=
+        "The values of the Speedgoat state machine's current_state, read from its" "\n"        "Stateflow chart (low-level-control Homing2025aDOWN.slx, MAIN1/State Transition" "\n"        "Table, 2026-10-18; PathPlanningWS ACTUATION_CHAIN_FINDINGS.md 3.1). Sent in" "\n"        "the 0x2BD heartbeat. Idle (1) was added on 2026-10-21." "\n"        "Entry: startup or after an E-stop reset; relays open")
+      const uint8 SG_HOME = 0;
+      @verbatim (language="comment", text=
+        "Idle: relays open, waiting for the PC's relay" "\n"        "  enable (spdg_enable_relays); then Preset")
+      const uint8 SG_IDLE = 1;
+      @verbatim (language="comment", text=
+        "relays closed, actuators follow the driver")
+      const uint8 SG_PRESET = 2;
+      @verbatim (language="comment", text=
+        "executing AV commands")
+      const uint8 SG_AUTONOMOUS = 3;
+      @verbatim (language="comment", text=
+        "relays closed, autonomy suspended: a driver" "\n"        "  override, or the gear is not D. Back to" "\n"        "  Preset once the autopilot request is off," "\n"        "  no override, gear D.")
+      const uint8 SG_TRANSITION = 4;
+      @verbatim (language="comment", text=
+        "EmergencyStop: kill switch, actuator or PC" "\n"        "  comms lost, or the relays dropped while" "\n"        "  armed. Left only by a Speedgoat-side reset.")
+      const uint8 SG_ESTOP = 5;
+      @verbatim (language="comment", text=
+        "sys_fault_status. A CODE, not a bitmask, so it cannot express two" "\n"        "simultaneous faults -- see the interface review. Values from the dictionary's" "\n"        "sys_fault_status sheet (2026-10-08 revision)." "\n"        "" "\n"        "It is the REASON FOR THE LAST TRANSITION, not a live fault (the Stateflow" "\n"        "chart sets it on transitions and clears it only on others). In particular" "\n"        "FAULT_AV_DISABLED stays set in Preset after every normal disengagement until" "\n"        "the next entry to Autonomy. Codes 3, 4, 5 and 7 come with SG_ESTOP; 2 and 6" "\n"        "with SG_TRANSITION. A consumer must not treat every non-zero code as a fault." "\n"        "no fault, ready to initiate")
+      const uint8 FAULT_NONE = 0;
+      @verbatim (language="comment", text=
+        "autonomous mode disabled")
+      const uint8 FAULT_AV_DISABLED = 1;
+      @verbatim (language="comment", text=
+        "manual driver input  -> driver override")
+      const uint8 FAULT_MANUAL_INPUT = 2;
+      @verbatim (language="comment", text=
+        "fault communicating with actuators")
+      const uint8 FAULT_ACTUATOR_COMMS = 3;
+      @verbatim (language="comment", text=
+        "fault communicating with the main PC")
+      const uint8 FAULT_PC_COMMS = 4;
+      @verbatim (language="comment", text=
+        "emergency stop pressed")
+      const uint8 FAULT_ESTOP = 5;
+      @verbatim (language="comment", text=
+        "gear not D (-> SG_TRANSITION)")
+      const uint8 FAULT_GEAR_INCORRECT = 6;
+      @verbatim (language="comment", text=
+        "relays dropped while armed (-> SG_ESTOP)")
+      const uint8 FAULT_RELAYS_DISABLED = 7;
+    };
+    @verbatim (language="comment", text=
+      "Speedgoat to high-level computer, assembled over CAN by vehicle_interface" "\n"
+      "from spdg_can_translator's decoded topics (see spdg_can_translator's" "\n"
+      "CAN_BRIDGE_INTEGRATION_REVIEW.md). Previously documented as UDP; that" "\n"
+      "predates the CAN bridge work and no UDP transport remains." "\n"
+      "Reports state the Speedgoat OWNS: the PC observes, it does not command." "\n"
+      "" "\n"
+      "REVISED for the updated signal dictionary. spdg_enable_feed and av_error_id" "\n"
+      "were DELETED and replaced by spdg_state, which exposes the Speedgoat's OWN" "\n"
+      "state machine. That is an improvement on what it replaces: one authoritative" "\n"
+      "state cannot report an inconsistent combination the way two independent" "\n"
+      "booleans could, and it supplies a readback for BOTH commanded gates, which" "\n"
+      "previously only existed for the relays." "\n"
+      "" "\n"
+      "  spdg_enable_relays     -> Home -> Preset   (and initiates actuator homing)" "\n"
+      "  sys_autonomous_enable  -> Preset -> Autonomous" "\n"
+      "" "\n"
+      "Derived readbacks, for consumers that do not want to know the enum:" "\n"
+      "  relays closed     == spdg_state in {SG_PRESET, SG_AUTONOMOUS, SG_TRANSITION}" "\n"
+      "  relays open       == spdg_state in {SG_HOME, SG_IDLE}" "\n"
+      "  AV commands live  == spdg_state == SG_AUTONOMOUS" "\n"
+      "  e-stop            == spdg_state == SG_ESTOP" "\n"
+      "" "\n"
+      "No boolean mirrors of those are published. Two representations of one fact" "\n"
+      "can disagree; the enum is the single source of truth.")
+    struct VehicleStatus {
+      @verbatim (language="comment", text=
+        "stamp filled by vehicle_interface on receipt")
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "MUST increment. NOT YET IN THE DICTIONARY --" "\n"
+        "  no downlink or uplink counter exists, so" "\n"
+        "  the dead-man is currently unimplementable" "\n"
+        "  on both sides. Kept so the contract is" "\n"
+        "  ready when heartbeats land.")
+      uint16 counter;
+
+      @verbatim (language="comment", text=
+        "<- spdg_state. Authoritative.")
+      uint8 spdg_state;
+
+      @verbatim (language="comment", text=
+        "<- sys_fault_status. FAULT_* above.")
+      uint8 fault_code;
+
+      @verbatim (language="comment", text=
+        "<- sens_brake (Boolean, \"detected brake" "\n"
+        "  overtaking\"). A DIRECT driver-override" "\n"
+        "  signal, which previously had to be" "\n"
+        "  inferred from av_error_id.")
+      boolean brake_override;
+
+      @verbatim (language="comment", text=
+        "pc_stamp_ns of the last command acted upon." "\n"
+        "  Round-trip latency = now - this, measured" "\n"
+        "  entirely on the PC clock, so it needs no" "\n"
+        "  clock synchronisation to be meaningful." "\n"
+        "  STILL NOT CONFIRMED as available.")
+      uint64 pc_stamp_echo;
+    };
+  };
+};

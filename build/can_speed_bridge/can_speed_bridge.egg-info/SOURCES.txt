@@ -1,0 +1,17 @@
+package.xml
+setup.cfg
+setup.py
+can_speed_bridge/__init__.py
+can_speed_bridge/can_speed_node.py
+can_speed_bridge/speed_monitor_node.py
+can_speed_bridge.egg-info/PKG-INFO
+can_speed_bridge.egg-info/SOURCES.txt
+can_speed_bridge.egg-info/dependency_links.txt
+can_speed_bridge.egg-info/entry_points.txt
+can_speed_bridge.egg-info/requires.txt
+can_speed_bridge.egg-info/top_level.txt
+can_speed_bridge.egg-info/zip-safe
+config/params.yaml
+dbc/ev6_gps.dbc
+launch/can_speed.launch.py
+resource/can_speed_bridge

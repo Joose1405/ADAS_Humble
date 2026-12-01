@@ -1,0 +1,2 @@
+test_lateral_can_codec 1 0.0679702
+---

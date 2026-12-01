@@ -1,0 +1,33 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from av_msgs/msg/WheelSpeeds.msg
+// generated code does not contain a copyright notice
+
+#include "std_msgs/msg/Header.idl"
+
+module av_msgs {
+  module msg {
+    @verbatim (language="comment", text=
+      "Individual wheel speeds as measured at the Speedgoat." "\n"
+      "" "\n"
+      "NOT WIRED FOR MVP. sens_wheel_spd_* arrive at the Speedgoat from the vehicle" "\n"
+      "but are not forwarded upstream; VelocityReport carries the fused estimate" "\n"
+      "instead. Retained because it is the only independent velocity source" "\n"
+      "available to localization when LiDAR odometry degenerates -- worth revisiting" "\n"
+      "after bring-up rather than designing out now.")
+    struct WheelSpeeds {
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "rad/s")
+      float front_left;
+
+      float front_right;
+
+      float rear_left;
+
+      float rear_right;
+
+      boolean valid;
+    };
+  };
+};

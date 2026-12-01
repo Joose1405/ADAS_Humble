@@ -1,0 +1,235 @@
+VERSION ""
+
+
+NS_ : 
+	NS_DESC_
+	CM_
+	BA_DEF_
+	BA_
+	VAL_
+	CAT_DEF_
+	CAT_
+	FILTER
+	BA_DEF_DEF_
+	EV_DATA_
+	ENVVAR_DATA_
+	SGTYPE_
+	SGTYPE_VAL_
+	BA_DEF_SGTYPE_
+	BA_SGTYPE_
+	SIG_TYPE_REF_
+	VAL_TABLE_
+	SIG_GROUP_
+	SIG_VALTYPE_
+	SIGTYPE_VALTYPE_
+	BO_TX_BU_
+	BA_DEF_REL_
+	BA_REL_
+	BA_DEF_DEF_REL_
+	BU_SG_REL_
+	BU_EV_REL_
+	BU_BO_REL_
+	SG_MUL_VAL_
+
+BS_:
+
+BU_: Gateway_MQB Airbag_MQB Getriebe_DQ_Hybrid_MQB Getriebe_DQ_MQB Motor_Diesel_MQB Motor_Hybrid_MQB Motor_Otto_MQB PC SPEEDGOAT SPIDrive
+
+
+BO_ 3221225472 VECTOR__INDEPENDENT_SIG_MSG: 0 Vector__XXX
+ SG_ spdg_current_state : 0|8@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ sg_hb : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ timestamp_sec : 0|12@1+ (1,0) [0|4095] "s" Vector__XXX
+ SG_ timestamp_nsec : 0|20@1+ (1,0) [0|1048575] "ns" Vector__XXX
+
+BO_ 2147524736 cmd_pcb_thurster: 6 Vector__XXX
+ SG_ brake : 32|16@1+ (0.1,0) [0|0] "" Vector__XXX
+ SG_ throttle : 16|16@1+ (0.1,0) [0|0] "" Vector__XXX
+ SG_ gear : 8|8@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ hw_address : 0|8@1+ (1,0) [0|0] "" Vector__XXX
+
+BO_ 2147524628 cmd_pcb_steer_angle: 5 Vector__XXX
+ SG_ steer_setpoint : 8|32@1- (0.1,0) [0|0] "" Vector__XXX
+ SG_ hw_address : 0|8@1+ (1,0) [0|0] "" Vector__XXX
+
+BO_ 2248146945 keya_commands: 8 Vector__XXX
+ SG_ Keya_Type : 0|8@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ Keya_Subindex : 24|8@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ Keya_pos_LowWord_BE : 39|16@0+ (1,0) [0|0] "" Vector__XXX
+ SG_ Keya_pos_HighWord_BE : 55|16@0+ (1,0) [0|0] "" Vector__XXX
+ SG_ Keya_Index_Lo : 8|8@1+ (1,0) [0|0] "" Vector__XXX
+ SG_ Keya_Index_Hi : 16|8@1+ (1,0) [0|0] "" Vector__XXX
+
+BO_ 1410 c5e_feedback: 8 Vector__XXX
+ SG_ c5eSetpoint_Read m67 : 32|16@1- (1,0) [-32768|32767] "" Vector__XXX
+ SG_ c5eObject_Read m67 : 8|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ c5eMode_Read m67 : 24|8@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ c5eSetpoint m96 : 32|16@1- (1,0) [-32768|32767] "" Vector__XXX
+ SG_ c5eObject m96 : 8|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ c5eMode m96 : 24|8@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ c5eResponseMultiplexor M : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 1538 c5e_commands: 8 SPIDrive
+ SG_ c5eSetpoint_Commander m35 : 32|16@1- (1,0) [-32768|32767] "" Vector__XXX
+ SG_ c5eMode_Commander m35 : 24|8@1+ (1,0) [0|3] "" Vector__XXX
+ SG_ c5eObject_Commander m35 : 8|16@1+ (1,0) [0|65535] "" Vector__XXX
+ SG_ c5eResponseMultiplexor M : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2264924161 spdg_sens_steer_angle: 8 Vector__XXX
+ SG_ SteeringEncoder_Angle_deg : 7|16@0- (1,0) [-32768|32767] "deg" Vector__XXX
+ SG_ SteeringEncoder_Speed_deg_s : 23|16@0- (1,0) [-32768|32767] "" Vector__XXX
+ SG_ SteeringEncoder_Current_Amp : 39|16@0- (1,0) [-32768|32767] "" Vector__XXX
+ SG_ SteeringEncoder_Active_Status : 55|16@0+ (1,0) [0|65535] "" Vector__XXX
+
+BO_ 913 veh_throttle: 8 Vector__XXX
+ SG_ Throttle_Percentage : 40|8@1+ (0.392156862745098,0) [0|0] "" Vector__XXX
+
+BO_ 134 veh_steering: 8 Gateway_MQB
+ SG_ LWI_01_CRC : 0|8@1+ (1,0) [0|255] ""  Airbag_MQB
+ SG_ LWI_01_BZ : 8|4@1+ (1,0) [0|15] ""  Airbag_MQB
+ SG_ LWI_Sensorstatus : 12|1@1+ (1,0) [0|1] ""  Airbag_MQB
+ SG_ LWI_QBit_Sub_Daten : 13|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ LWI_QBit_SteeringWheelAngle : 15|1@1+ (1,0) [0|1] ""  Airbag_MQB
+ SG_ spdg_sens_steer_angle : 16|13@1+ (0.1,0) [0|800] "deg"  Airbag_MQB
+ SG_ LWI_VZ_SignOfSteeringWheelAngle : 29|1@1+ (1,0) [0|1] ""  Airbag_MQB
+ SG_ LWI_VZ_SignOfSteeringWheelSpeed : 30|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ spdg_sens_steer_speed : 31|9@1+ (5,0) [0|2500] "deg/s" Vector__XXX
+ SG_ LWI_Sub_Data : 40|16@1+ (1,0) [0|65535] "" Vector__XXX
+
+BO_ 262 spdg_sens_brake_actual: 8 Gateway_MQB
+ SG_ ESP_05_CRC : 0|8@1+ (1,0) [0|255] ""  Airbag_MQB
+ SG_ ESP_05_BZ : 8|4@1+ (1,0) [0|15] ""  Airbag_MQB
+ SG_ ESP_QBit_BrakePressure : 12|1@1+ (1,0) [0|1] ""  Airbag_MQB
+ SG_ ESP_QBit_DriverBrakes : 13|1@1+ (1,0) [0|1] ""  Motor_Diesel_MQB
+ SG_ ESP_Vacuum_Threshold : 14|2@1+ (1,0) [0|3] ""  Motor_Diesel_MQB
+ SG_ Brake_Pressure : 16|10@1+ (0.3,-30) [-30|276.6] "bar"  Airbag_MQB
+ SG_ ESP_Driver_is_Braking : 26|1@1+ (1,0) [0|1] ""  Motor_Diesel_MQB
+ SG_ ESP_Deceleration_TSK_Active : 27|1@1+ (1,0) [0|1] ""  Motor_Diesel_MQB
+ SG_ ESP_Steering_Intervention_ADS : 28|1@1+ (1,0) [0|1] ""  Motor_Diesel_MQB
+ SG_ ESP_Consistency_TSK : 29|1@1+ (1,0) [0|1] ""  Motor_Diesel_MQB
+ SG_ ESP_BrakeJerk_AWV2 : 30|1@1+ (1,0) [0|1] ""  Motor_Diesel_MQB
+ SG_ ESP_Consistency_AWV2 : 31|1@1+ (1,0) [1|1] "" Vector__XXX
+ SG_ ECD_Error : 32|1@1+ (1,0) [0|1] ""  Motor_Diesel_MQB
+ SG_ ECD_not_available : 33|1@1+ (1,0) [0|1] ""  Motor_Diesel_MQB
+ SG_ Brake_Status : 61|1@1+ (1,0) [0|1] ""  Motor_Diesel_MQB
+ SG_ ESP_Request_EPB : 62|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 289 veh_throttle_raw: 8 Motor_Diesel_MQB
+ SG_ MO_Accelerator_Pedal_RawValue_01 : 12|8@1+ (0.4,0) [0|101.6] "percent"  Airbag_MQB
+ SG_ MO_QBit_AcceleratorPedal_01 : 20|1@1+ (1,0) [0|1] ""  Airbag_MQB
+ SG_ MO_Accelerator_Pedal_Gradient : 21|8@1+ (25,0) [0|6350] "percent/s"  Airbag_MQB
+ SG_ MO_Signal_Accel_Pedal_Gradient : 29|1@1+ (1,0) [0|1] ""  Airbag_MQB
+ SG_ MO_rel_IntakeManifoldPressure : 30|6@1+ (18,0) [0|1116] "mbar"  Airbag_MQB
+
+BO_ 779 veh_speed: 8 Gateway_MQB
+ SG_ KBI_ABS_Warning_Lamp : 0|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ KBI_ESP_Warning_Lamp : 1|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ Velocity_Integers : 24|9@1+ (1,0) [0|511] "" Vector__XXX
+ SG_ Velocity_Continuous : 48|10@1+ (0.32,0) [0|325.12] "km/h"  Motor_Diesel_MQB
+ SG_ KBI_Speedometer_Unit : 58|1@1+ (1,0) [0|1] ""  Motor_Diesel_MQB
+ SG_ KBI_Display_Error_SWA : 61|2@1+ (1,0) [0|3] "" Vector__XXX
+
+BO_ 1719 veh_battery_odometer: 8 Gateway_MQB
+ SG_ vehicle_odometer_km : 0|20@1+ (1,0) [0|1048573] "km" Vector__XXX
+ SG_ KBI_Idle_02 : 20|17@1+ (1,0) [0|131068] "s"  Motor_Diesel_MQB
+ SG_ Battery_percentage : 40|7@1+ (1,0) [0|125] "L"  Motor_Diesel_MQB
+ SG_ KBI_FStatus_Tank : 47|1@1+ (1,0) [0|1] ""  Motor_Diesel_MQB
+ SG_ KBI_FIltered_Outside_temperature : 56|8@1+ (0.5,-50) [-50|75] "degC"  Motor_Diesel_MQB
+
+BO_ 181 veh_gear: 8 Gateway_MQB
+ SG_ Gear_Position : 12|4@1+ (1,0) [0|15] "" Vector__XXX
+
+BO_ 1289 veh_battery_test: 8 Gateway_MQB
+ SG_ Battery_T_Byte0 : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Battery_T_Byte1 : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Battery_T_Byte2 : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Battery_T_Byte3 : 24|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Battery_T_Byte4 : 32|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Battery_T_Byte5 : 40|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Battery_T_Byte6 : 48|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ Battery_T_Byte7 : 56|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 200 sys_cmd_pc: 6 PC
+ SG_ PC_heartbeat : 40|8@1- (1,0) [0|0] "" Vector__XXX
+ SG_ enable_autopilot : 33|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ enable_relays : 32|1@1+ (1,0) [0|1] "" Vector__XXX
+ SG_ acc_stp : 0|16@1- (0.01,0) [-5|3] "m/s^2"  SPEEDGOAT
+ SG_ steer_stp : 16|16@1- (0.1,0) [-540|540] "deg"  SPEEDGOAT
+
+BO_ 201 pc_lat_limits: 8 PC
+ SG_ env_counter : 0|8@1+ (1,0) [0|255] "" SPEEDGOAT
+ SG_ env_lat_enable : 8|1@1+ (1,0) [0|1] "" SPEEDGOAT
+ SG_ env_valid : 9|1@1+ (1,0) [0|1] "" SPEEDGOAT
+ SG_ env_lim_left : 16|12@1- (0.02,0) [-40.96|40.94] "deg" SPEEDGOAT
+ SG_ env_lim_right : 28|12@1- (0.02,0) [-40.96|40.94] "deg" SPEEDGOAT
+ SG_ env_zone_left : 40|12@1- (0.02,0) [-40.96|40.94] "deg" SPEEDGOAT
+ SG_ env_zone_right : 52|12@1- (0.02,0) [-40.96|40.94] "deg" SPEEDGOAT
+
+BO_ 202 pc_adas_brake: 4 PC
+ SG_ brake_counter : 0|8@1+ (1,0) [0|255] "" SPEEDGOAT
+ SG_ brake_enable : 8|1@1+ (1,0) [0|1] "" SPEEDGOAT
+ SG_ brake_valid : 9|1@1+ (1,0) [0|1] "" SPEEDGOAT
+ SG_ acc_req : 16|16@1- (0.01,0) [-5|0] "m/s^2" SPEEDGOAT
+
+BO_ 10 sys_emergency_stop: 1 SPEEDGOAT
+ SG_ emergency_button_state : 0|1@1+ (1,0) [0|1] ""  PC
+
+BO_ 300 spdg_status_map: 4 SPEEDGOAT
+ SG_ veh_speed : 0|16@1+ (0.01,0) [0|300] "km/h"  PC
+ SG_ autopilot_state : 16|1@1+ (1,0) [0|1] ""  PC
+ SG_ brake_status : 17|1@1+ (1,0) [0|1] ""  PC
+ SG_ throttle_status : 18|1@1+ (1,0) [0|1] ""  PC
+ SG_ steer_status : 19|1@1+ (1,0) [0|1] ""  PC
+ SG_ speedgoat_state_machine : 20|3@1+ (1,0) [0|5] ""  PC
+ SG_ brake_override : 24|1@1+ (1,0) [0|1] ""  PC
+ SG_ throttle_override : 25|1@1+ (1,0) [0|1] ""  PC
+ SG_ steer_override : 26|1@1+ (1,0) [0|1] ""  PC
+ SG_ lat_mode : 27|3@1+ (1,0) [0|6] ""  PC
+ SG_ lat_alert_code : 30|2@1+ (1,0) [0|3] ""  PC
+
+BO_ 701 spdg_heartbeat: 8 SPEEDGOAT
+ SG_ spdg_stamp_ns : 32|32@1+ (1,0) [0|4294967295] "ns" Vector__XXX
+ SG_ sys_fault_status : 16|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ current_state : 8|8@1+ (1,0) [0|255] "" Vector__XXX
+ SG_ spdg_heartbeat : 0|8@1+ (1,0) [0|255] "" Vector__XXX
+
+BO_ 2147485952 spdg_LowLevel_Status: 8 SPEEDGOAT
+ SG_ spdg_heartbeat : 0|8@1+ (1,0) [0|255] ""  PC
+ SG_ current_state : 8|8@1+ (1,0) [0|255] ""  PC
+ SG_ sys_fault_status : 16|8@1+ (1,0) [0|1] ""  PC
+ SG_ spdg_stamp_ns : 24|32@1+ (1,0) [0|4294967295] "ns"  PC
+
+BO_TX_BU_ 1538 : SPEEDGOAT,SPIDrive;
+
+
+CM_ "CombiCAN_v1 = Fantastico_dbc_v2.1 + ActCAN_el_fantastico. Passive database combination; message definitions are preserved from their source files.";
+CM_ BO_ 3221225472 "This is a message for not used signals, created by Vector CANdb++ DBC OLE DB Provider.";
+BA_DEF_ BO_  "GenMsgCycleTime" INT 0 65535;
+BA_DEF_DEF_  "GenMsgCycleTime" 0;
+BA_ "GenMsgCycleTime" BO_ 200 10;
+BA_ "GenMsgCycleTime" BO_ 201 20;
+BA_ "GenMsgCycleTime" BO_ 202 20;
+BA_ "GenMsgCycleTime" BO_ 10 10;
+BA_ "GenMsgCycleTime" BO_ 300 10;
+BA_ "GenMsgCycleTime" BO_ 701 10;
+CM_ BO_ 201 "Limites dinamicos de direccion para la asistencia lateral (conduccion manual). PC -> Speedgoat, 20 ms. Angulos de RUEDA (no de volante ni de motor); la Speedgoat los convierte. ID PROPUESTO, pendiente de confirmar con el responsable de la Speedgoat.";
+CM_ SG_ 201 env_counter "Contador de 8 bits, +1 por trama (desborda 255->0). La Speedgoat lo usa para detectar trama vencida.";
+CM_ SG_ 201 env_lat_enable "1 = el Supervisor habilita la asistencia lateral (mismo origen que adas_enable).";
+CM_ SG_ 201 env_valid "1 = el Guardian tiene limites validos (velocidad y mediciones vigentes). 0 = ignorar los limites.";
+CM_ SG_ 201 env_lim_left "Limite del lado izquierdo, grados de rueda, + izquierda (convencion ROS REP-103). Normalmente positivo.";
+CM_ SG_ 201 env_lim_right "Limite del lado derecho, grados de rueda, + izquierda. Normalmente negativo.";
+CM_ SG_ 201 env_zone_left "Angulo donde empieza la zona de aproximacion, lado izquierdo. Debe ser menor o igual que env_lim_left.";
+CM_ SG_ 201 env_zone_right "Angulo donde empieza la zona de aproximacion, lado derecho. Debe ser mayor o igual que env_lim_right.";
+CM_ BO_ 202 "Solicitud de freno del Guardian en modo ADAS (autonomous = 0). PC -> Speedgoat, 20 ms. Trama aparte de sys_cmd_pc: no usa acc_stp ni /cmd/pc/*. ID PROPUESTO, pendiente de confirmar con el responsable de la Speedgoat.";
+CM_ SG_ 202 brake_counter "8 bits bajos del contador de /guardian/envelope, copiado por el puente (no lo genera). Si el Guardian muere se congela.";
+CM_ SG_ 202 brake_enable "1 = Guardian activo (NOMINAL o LIMP). 0 en OFF o INIT: sin solicitud y sin falla.";
+CM_ SG_ 202 brake_valid "1 = acc_req usable. 0 = ignorar (envolvente vencida, valor no finito, positivo o fuera de rango). Con brake_enable=1 y brake_valid=0 es falla del Guardian.";
+CM_ SG_ 202 acc_req "Aceleracion solicitada, m/s^2, siempre <= 0 (freno). Misma escala y rango que acc_stp. 0 = sin solicitud.";
+CM_ SG_ 300 lat_mode "Estado de la maquina lateral de la Speedgoat (STT_Lateral).";
+CM_ SG_ 300 lat_alert_code "Alerta lateral para la HMI: 1 paso el limite, 2 asistencia cortada por falla, 3 asistencia cortada y sigue en peligro.";
+CM_ BO_ 2248146945 "Comando Keya generico: [Type][Index_Lo][Index_Hi][Subindex][dato int32 = LowWord BE, HighWord BE]. Velocidad: 23 00 20 01 <int32> (-1000..+1000 = +-velocidad nominal). Posicion: 23 02 20 01 <int32>. Habilitar: 23 0D 20 01 0. Deshabilitar: 23 0C 20 01 0. Modo velocidad: 03 0D 20 11 0. Mismo mensaje para todos; no hace falta un campo nuevo.";
+VAL_ 300 lat_mode 0 "LAT_OFF" 1 "LAT_STANDBY" 2 "LAT_APPROACH" 3 "LAT_LIMIT_ACT" 4 "LAT_LIMIT_PAS" 5 "LAT_RELEASE" 6 "LAT_FAULT" ;
+VAL_ 300 lat_alert_code 0 "SIN_ALERTA" 1 "PASO_LIMITE" 2 "ASISTENCIA_CORTADA" 3 "CORTADA_Y_EN_PELIGRO" ;
+VAL_ 2248146945 Keya_Index_Lo 0 "VELOCIDAD" 2 "POSICION" 12 "DESHABILITAR" 13 "HABILITAR_O_CAMBIO_MODO" ;
+VAL_ 181 Gear_Position 1 "REAR" 2 "NEUTRAL" 3 "DRIVE" ;
+

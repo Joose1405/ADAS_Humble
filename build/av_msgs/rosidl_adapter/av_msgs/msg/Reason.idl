@@ -1,0 +1,82 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from av_msgs/msg/Reason.msg
+// generated code does not contain a copyright notice
+
+
+module av_msgs {
+  module msg {
+    module Reason_Constants {
+      const uint16 NONE = 0;
+      const uint16 OPERATOR_REQUEST = 1;
+      const uint16 PREFLIGHT_FAILED = 2;
+      const uint16 PREFLIGHT_TIMEOUT = 3;
+      const uint16 LEADER_LOCKED = 4;
+      const uint16 LEADER_COASTING = 5;
+      const uint16 COAST_TIMEOUT = 6;
+      const uint16 LEADER_LOST = 7;
+      const uint16 PATH_INVALID = 8;
+      const uint16 PATH_TOO_SHORT = 9;
+      const uint16 LOCALIZATION_FAULT = 10;
+      const uint16 MODULE_STALE = 11;
+      const uint16 VEHICLE_FAULT = 12;
+      const uint16 HEARTBEAT_LOST = 13;
+      const uint16 DRIVER_OVERRIDE = 14;
+      const uint16 ESTOP = 15;
+      const uint16 STANDSTILL_REACHED = 16;
+      const uint16 TAKEOVER_UNANSWERED = 17;
+      @verbatim (language="comment", text=
+        "armed with no operator action (policy C)")
+      const uint16 AUTO_ARM = 18;
+      @verbatim (language="comment", text=
+        "armed on an explicit operator request (D)")
+      const uint16 OPERATOR_ARM = 19;
+      const uint16 OPERATOR_DISARM = 20;
+      @verbatim (language="comment", text=
+        "ARMING: relays commanded, dbw_active never came")
+      const uint16 DBW_READBACK_TIMEOUT = 21;
+      const uint16 PATH_FAILED = 22;
+      @verbatim (language="comment", text=
+        "all checks pass, awaiting operator ENGAGE")
+      const uint16 SYSTEM_READY = 23;
+      @verbatim (language="comment", text=
+        "hand-back completed by a detected override")
+      const uint16 DRIVER_TOOK_OVER = 24;
+      @verbatim (language="comment", text=
+        "ARMING: spdg_state never reached Preset")
+      const uint16 HOMING_FAILED = 25;
+      @verbatim (language="comment", text=
+        "spdg_state left Autonomous on its own. The" "\n"        "  Speedgoat drops to Preset by itself on" "\n"        "  driver takeover or internal fault, so by" "\n"        "  the time we observe it the hand-back is" "\n"        "  already complete -- nothing to wait for.")
+      const uint16 SPEEDGOAT_DISENGAGED = 26;
+      @verbatim (language="comment", text=
+        "spdg_state returned to Home after startup." "\n"        "  Needs a re-home, which needs a static" "\n"        "  vehicle, so it goes to HALTED_ACTUATORS" "\n"        "  and waits for an operator reset rather" "\n"        "  than re-arming automatically.")
+      const uint16 PRESET_LOST = 27;
+      @verbatim (language="comment", text=
+        "a controller reported ERROR about itself on" "\n"        "  /diagnostics while engaged. Distinct from" "\n"        "  VEHICLE_FAULT, which is the vehicle's own" "\n"        "  fault_code: this is our software saying it" "\n"        "  cannot do its job, not the platform saying" "\n"        "  so.")
+      const uint16 CONTROL_FAULT = 28;
+    };
+    @verbatim (language="comment", text=
+      "Shared reason vocabulary for supervisor-published messages." "\n"
+      "" "\n"
+      "A typed nested message rather than constants in one file, because a reason" "\n"
+      "code is meaningful detached from the message that produced it: it names an" "\n"
+      "event, and TakeoverRequest legitimately carries a reason that originated" "\n"
+      "inside the SystemState transition logic. Renumbering has exactly one home." "\n"
+      "" "\n"
+      "Scope test for future messages: constants that are meaningful when detached" "\n"
+      "from their message (a fault mask is a set of conditions; a reason code names" "\n"
+      "an event) get a typed nested message. Constants that describe their own" "\n"
+      "message's state (PathStatus.STATUS_*) stay local.")
+    struct Reason {
+      @verbatim (language="comment", text=
+        "ESTOP, PRESET_LOST and HOMING_FAILED are the three entries to" "\n"
+        "HALTED_ACTUATORS. They are deliberately distinct codes for one state: the" "\n"
+        "state records that the actuators are un-homed, the reason records how they" "\n"
+        "got that way, and only the second is useful when reading a bag afterwards." "\n"
+        "AUTO_ARM and OPERATOR_ARM exist so a recording shows HOW the vehicle armed," "\n"
+        "per event, without anyone having to correlate it against a config file." "\n"
+        "Preferred over exposing the policy as a field: the reason code is already" "\n"
+        "published on every transition and cannot drift from what actually happened.")
+      uint16 code;
+    };
+  };
+};

@@ -1,0 +1,63 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from guardian_msgs/msg/SteeringLimits.msg
+// generated code does not contain a copyright notice
+
+#include "std_msgs/msg/Header.idl"
+
+module guardian_msgs {
+  module msg {
+    @verbatim (language="comment", text=
+      "Limites dinamicos de direccion para la asistencia lateral (conduccion manual, autonomous = 0)." "\n"
+      "Los calcula el Guardian en funcion de la velocidad y la aceleracion lateral permitida (0.3 g) y" "\n"
+      "los consume el puente ROS->CAN, que los manda a la Speedgoat (trama CAN pc_lat_limits, ID 201 propuesto)." "\n"
+      "" "\n"
+      "Topico:  /guardian/steering_limits" "\n"
+      "QoS:     publicar RELIABLE, depth 10. El puente se suscribe BEST_EFFORT (compatible con ambos)." "\n"
+      "Periodo: el del Guardian (50 Hz), SIEMPRE, tambien con enabled=false o con valid=false:" "\n"
+      "         la Speedgoat usa el CONTADOR como latido. Si el Guardian deja de publicar, el contador" "\n"
+      "         se congela y la Speedgoat declara la envolvente vencida." "\n"
+      "" "\n"
+      "Convenciones (REP-103): angulos de RUEDA (no de volante ni de motor) en radianes, + izquierda." "\n"
+      "La conversion a volante/motor (relacion de direccion, cero y signos) la hace la Speedgoat." "\n"
+      "Son LIMITES ADMISIBLES, no posiciones objetivo: nunca se interpretan como un setpoint.")
+    struct SteeringLimits {
+      @verbatim (language="comment", text=
+        "stamp = instante de publicacion (reloj ROS)")
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "+1 por mensaje publicado (desborda 255 -> 0). Solo avanza si el Guardian publica")
+      uint8 counter;
+
+      @verbatim (language="comment", text=
+        "true = Guardian habilitado (/guardian/enable) Y velocidad dentro del rango de la asistencia" "\n"
+        "(>= lateral_min_speed_mps, con histeresis). false = la Speedgoat apaga la asistencia" "\n"
+        "sin falla ni alerta (OFF/REL). Es la habilitacion lateral.")
+      boolean lat_enable;
+
+      @verbatim (language="comment", text=
+        "false => NO usar los limites (ver reglas abajo); la Speedgoat retira la asistencia")
+      boolean valid;
+
+      @verbatim (language="comment", text=
+        "rad, limite del lado izquierdo (>= 0)")
+      float limit_left_rad;
+
+      @verbatim (language="comment", text=
+        "rad, limite del lado derecho (<= 0)")
+      float limit_right_rad;
+
+      @verbatim (language="comment", text=
+        "rad, donde empieza la zona de aproximacion a la izquierda (0 <= zona <= limite)")
+      float zone_left_rad;
+
+      @verbatim (language="comment", text=
+        "rad, donde empieza la zona de aproximacion a la derecha (limite <= zona <= 0)")
+      float zone_right_rad;
+
+      @verbatim (language="comment", text=
+        "m/s, velocidad con la que se calcularon los limites (solo registro; NO va por CAN)")
+      float speed_used_mps;
+    };
+  };
+};

@@ -1,0 +1,50 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from av_msgs/msg/VehicleFault.msg
+// generated code does not contain a copyright notice
+
+
+module av_msgs {
+  module msg {
+    module VehicleFault_Constants {
+      const uint32 NONE = 0;
+      @verbatim (language="comment", text=
+        "enable counter failed to increment")
+      const uint32 DEADMAN_TIMEOUT = 1;
+      @verbatim (language="comment", text=
+        "NaN, out of range, or rate violation")
+      const uint32 COMMAND_INVALID = 2;
+      @verbatim (language="comment", text=
+        "commanded vs measured steering mismatch")
+      const uint32 STEERING_DIVERGENCE = 4;
+      const uint32 ACTUATOR_OVERCURRENT = 8;
+      @verbatim (language="comment", text=
+        "no response from an actuator")
+      const uint32 ACTUATOR_TIMEOUT = 16;
+      @verbatim (language="comment", text=
+        "output stage active with the relay open," "\n"        "  persisting beyond the settling threshold")
+      const uint32 RELAY_MISMATCH = 32;
+      const uint32 SELFTEST_FAILED = 64;
+      @verbatim (language="comment", text=
+        "wheel speed or IMU signal implausible")
+      const uint32 SENSOR_INVALID = 128;
+      const uint32 ESTOP_ASSERTED = 256;
+      @verbatim (language="comment", text=
+        "safety task missed its deadline")
+      const uint32 OVERRUN = 512;
+    };
+    @verbatim (language="comment", text=
+      "SUPERSEDED for the Speedgoat interface. The updated dictionary defines" "\n"
+      "sys_fault_status as a flat UInt8 CODE with six values, not a bitmask, so" "\n"
+      "VehicleStatus.fault_code carries it directly and this mask is unused on" "\n"
+      "that path. Retained because a bitmask remains the right shape if the" "\n"
+      "low-level team ever needs to report two simultaneous faults -- which a" "\n"
+      "single code cannot do, and which is raised as an open question." "\n"
+      "" "\n"
+      "Bit mask of faults reported by the Speedgoat real-time target. These are" "\n"
+      "conditions the Speedgoat detects and acts on itself; the high-level computer" "\n"
+      "observes them but has no authority over them.")
+    struct VehicleFault {
+      uint32 mask;
+    };
+  };
+};

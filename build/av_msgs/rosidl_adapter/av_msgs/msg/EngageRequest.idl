@@ -1,0 +1,37 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from av_msgs/msg/EngageRequest.msg
+// generated code does not contain a copyright notice
+
+#include "std_msgs/msg/Header.idl"
+
+module av_msgs {
+  module msg {
+    module EngageRequest_Constants {
+      const uint8 REQUEST_NONE = 0;
+      @verbatim (language="comment", text=
+        "energise the actuators. Only consumed when" "\n"        "  operator_arm_required is set; ignored" "\n"        "  under the automatic policy.")
+      const uint8 REQUEST_ARM = 5;
+      @verbatim (language="comment", text=
+        "open the relays. Valid in ARMING, ACQUIRING" "\n"        "  and READY under BOTH policies -- otherwise" "\n"        "  automatic arming means armed until the" "\n"        "  node is killed.")
+      const uint8 REQUEST_DISARM = 6;
+      const uint8 REQUEST_ENGAGE = 1;
+      const uint8 REQUEST_DISENGAGE = 2;
+      @verbatim (language="comment", text=
+        "driver confirms standstill handover")
+      const uint8 REQUEST_ACKNOWLEDGE = 3;
+      @verbatim (language="comment", text=
+        "clears a latched state, only valid from idle")
+      const uint8 REQUEST_RESET = 4;
+    };
+    @verbatim (language="comment", text=
+      "Operator interface to supervisor. Software cannot give control away, only" "\n"
+      "request it, so ACKNOWLEDGE and RESET are distinct from DISENGAGE.")
+    struct EngageRequest {
+      std_msgs::msg::Header header;
+
+      uint8 request;
+
+      string operator_id;
+    };
+  };
+};

@@ -1,0 +1,38 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from av_msgs/msg/ReferencePath.msg
+// generated code does not contain a copyright notice
+
+#include "av_msgs/msg/ReferencePoint.idl"
+#include "std_msgs/msg/Header.idl"
+
+module av_msgs {
+  module msg {
+    @verbatim (language="comment", text=
+      "Geometric reference path for lateral control. Carries no time" "\n"
+      "parameterisation: the longitudinal target comes from CACC, clamped against" "\n"
+      "the SpeedLimit envelope computed over this same path." "\n"
+      "" "\n"
+      "path_id correlates this path with the SpeedLimit envelope built from it." "\n"
+      "Without it a consumer can pair a fresh envelope with a stale path and never" "\n"
+      "know.")
+    struct ReferencePath {
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "increments per solve, matches SpeedLimit.path_id")
+      uint32 path_id;
+
+      @verbatim (language="comment", text=
+        "ascending in s")
+      sequence<av_msgs::msg::ReferencePoint> points;
+
+      @verbatim (language="comment", text=
+        "m, nominal spacing between points")
+      float ds;
+
+      @verbatim (language="comment", text=
+        "solver satisfied all constraints")
+      boolean feasible;
+    };
+  };
+};

@@ -1,0 +1,118 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from guardian_msgs/msg/AdasModelStatus.msg
+// generated code does not contain a copyright notice
+
+#include "std_msgs/msg/Header.idl"
+
+module guardian_msgs {
+  module msg {
+    module AdasModelStatus_Constants {
+      @verbatim (language="comment", text=
+        "adas_enable=false (desactivacion explicita): libera, sin LIMP")
+      const uint8 MODE_DISABLED = 0;
+      @verbatim (language="comment", text=
+        "esperando envolvente (gracia) o el Guardian reporta OFF / INIT")
+      const uint8 MODE_STANDBY = 1;
+      const uint8 MODE_NOMINAL = 2;
+      @verbatim (language="comment", text=
+        "el Guardian reporta LIMP, o candado propio por perdida de comunicacion")
+      const uint8 MODE_LIMP = 3;
+      @verbatim (language="comment", text=
+        "adas_enable=true con autonomous=true: se descarta")
+      const uint8 MODE_EXCLUDED = 4;
+      const uint32 CAUSE_ADAS_DISABLED = 1;
+      const uint32 CAUSE_AUTONOMOUS = 2;
+      const uint32 CAUSE_AWAIT_ENVELOPE = 4;
+      @verbatim (language="comment", text=
+        "no llega ningun mensaje en t_env")
+      const uint32 CAUSE_COMM_LOSS = 8;
+      @verbatim (language="comment", text=
+        "llegan mensajes, el contador no avanza / resincronizando")
+      const uint32 CAUSE_COUNTER_STALL = 16;
+      const uint32 CAUSE_INVALID_VALUES = 32;
+      const uint32 CAUSE_GUARDIAN_OFF = 64;
+      const uint32 CAUSE_GUARDIAN_INIT = 128;
+      const uint32 CAUSE_GUARDIAN_LIMP = 256;
+      const uint32 CAUSE_GUARDIAN_SPEED_STALE = 512;
+      const uint32 CAUSE_LIMP_LATCHED = 1024;
+      const uint32 CAUSE_RECOVERING = 2048;
+      const uint32 CAUSE_MODEL_SPEED_INVALID = 4096;
+      const uint32 CAUSE_DRIVER_BRAKE = 8192;
+      const uint32 CAUSE_RESET_IGNORED = 16384;
+      const uint8 GUARDIAN_STATE_UNKNOWN = 255;
+    };
+    @verbatim (language="comment", text=
+      "Estado del Speedgoat ADAS SIMULADO (speedgoat_adas_mock_node). SOLO PRUEBAS en lazo abierto." "\n"
+      "No es un comando para el vehiculo. brake_applied es la SOLICITUD del modelo; no se aplica a nada." "\n"
+      "Los valores de modo y causa son los de speedgoat_adas_model.hpp (el nodo lo comprueba al compilar).")
+    struct AdasModelStatus {
+      @verbatim (language="comment", text=
+        "stamp = reloj del nodo mock al calcular")
+      std_msgs::msg::Header header;
+
+      uint8 mode;
+
+      uint32 cause;
+
+      boolean adas_enable;
+
+      boolean autonomous;
+
+      boolean envelope_fresh;
+
+      boolean envelope_ever_trusted;
+
+      @verbatim (language="comment", text=
+        "s desde el ultimo avance valido del contador; -1 si nunca")
+      float envelope_age_s;
+
+      @verbatim (language="comment", text=
+        "de la ultima envolvente confiable (255 = ninguna)")
+      uint8 guardian_state;
+
+      boolean guardian_active;
+
+      uint16 guardian_reason;
+
+      @verbatim (language="comment", text=
+        "velocidad medida del bag fresca y numerica")
+      boolean v_valid;
+
+      @verbatim (language="comment", text=
+        "m/s (NaN si no valida)")
+      float v_meas;
+
+      boolean driver_braking;
+
+      boolean driver_brake_valid;
+
+      @verbatim (language="comment", text=
+        "m/s")
+      float speed_cap_used;
+
+      @verbatim (language="comment", text=
+        "solicitud tal como llego en la envolvente (NaN si no hay confiable)")
+      float brake_env;
+
+      @verbatim (language="comment", text=
+        "calculo propio, diagnostico (NaN si no aplica)")
+      float brake_own_law;
+
+      @verbatim (language="comment", text=
+        "tras limites propios y prioridad del conductor, antes de rampas")
+      float brake_target;
+
+      @verbatim (language="comment", text=
+        "SOLICITUD FINAL del modelo (<= 0), tras rampas")
+      float brake_applied;
+
+      uint32 rx_count;
+
+      uint32 rx_invalid;
+
+      uint32 rx_repeat;
+
+      uint32 rx_anomaly;
+    };
+  };
+};

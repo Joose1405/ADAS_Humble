@@ -1,0 +1,258 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1,
+						2
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-14893c1188bfb288795b.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						17,
+						18
+					]
+				},
+				{
+					"build" : "guardian_msgs__py",
+					"jsonFile" : "directory-guardian_msgs__py-7dc37733d4c540ecf220.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/root/humble_ws/build/guardian_msgs/guardian_msgs__py",
+					"targetIndexes" : 
+					[
+						4
+					]
+				},
+				{
+					"build" : "guardian_msgs__rs",
+					"jsonFile" : "directory-guardian_msgs__rs-c23b6b614412e72df860.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/root/humble_ws/build/guardian_msgs/guardian_msgs__rs",
+					"targetIndexes" : 
+					[
+						16
+					]
+				}
+			],
+			"name" : "",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0,
+						1,
+						2
+					],
+					"name" : "guardian_msgs",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17,
+						18
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_build_guardian_msgs_egg::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_build_guardian_msgs_egg-0a8b4a6b6834b4aa6b69.json",
+					"name" : "ament_cmake_python_build_guardian_msgs_egg",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_symlink_guardian_msgs::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_symlink_guardian_msgs-d20264e1dc4d112d2fa0.json",
+					"name" : "ament_cmake_python_symlink_guardian_msgs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "guardian_msgs::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-guardian_msgs-1eab2fac0fd072e150e2.json",
+					"name" : "guardian_msgs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "guardian_msgs__cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-guardian_msgs__cpp-ac3a250bf208647a2b58.json",
+					"name" : "guardian_msgs__cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "guardian_msgs__py::@f6166a110f4b73f4d509",
+					"jsonFile" : "target-guardian_msgs__py-3904d52e86bba12d3934.json",
+					"name" : "guardian_msgs__py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "guardian_msgs__rosidl_generator_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-guardian_msgs__rosidl_generator_c-0ccfadc10512c68f7f0e.json",
+					"name" : "guardian_msgs__rosidl_generator_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "guardian_msgs__rosidl_generator_py::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-guardian_msgs__rosidl_generator_py-7dc4189d46819fb23a47.json",
+					"name" : "guardian_msgs__rosidl_generator_py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "guardian_msgs__rosidl_typesupport_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-guardian_msgs__rosidl_typesupport_c-299d0e3e4e1ea9c1338c.json",
+					"name" : "guardian_msgs__rosidl_typesupport_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "guardian_msgs__rosidl_typesupport_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-guardian_msgs__rosidl_typesupport_c__pyext-c8513e83f56e4b41cf40.json",
+					"name" : "guardian_msgs__rosidl_typesupport_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "guardian_msgs__rosidl_typesupport_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-guardian_msgs__rosidl_typesupport_cpp-01ebf6fea4e6857cc517.json",
+					"name" : "guardian_msgs__rosidl_typesupport_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "guardian_msgs__rosidl_typesupport_fastrtps_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-guardian_msgs__rosidl_typesupport_fastrtps_c-d796f115cabb3cdcd4a2.json",
+					"name" : "guardian_msgs__rosidl_typesupport_fastrtps_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "guardian_msgs__rosidl_typesupport_fastrtps_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-guardian_msgs__rosidl_typesupport_fastrtps_c__pyext-008933ab8e9d4377fb12.json",
+					"name" : "guardian_msgs__rosidl_typesupport_fastrtps_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "guardian_msgs__rosidl_typesupport_fastrtps_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-guardian_msgs__rosidl_typesupport_fastrtps_cpp-f0c9a4773d2d5bf104a1.json",
+					"name" : "guardian_msgs__rosidl_typesupport_fastrtps_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "guardian_msgs__rosidl_typesupport_introspection_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-guardian_msgs__rosidl_typesupport_introspection_c-a0d86f45a86b0f7da3f5.json",
+					"name" : "guardian_msgs__rosidl_typesupport_introspection_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "guardian_msgs__rosidl_typesupport_introspection_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-guardian_msgs__rosidl_typesupport_introspection_c__pyext-38a0f878594769615fcf.json",
+					"name" : "guardian_msgs__rosidl_typesupport_introspection_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "guardian_msgs__rosidl_typesupport_introspection_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-guardian_msgs__rosidl_typesupport_introspection_cpp-c57021b449c2448b4dcc.json",
+					"name" : "guardian_msgs__rosidl_typesupport_introspection_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 2,
+					"id" : "guardian_msgs__rs::@7d3dfb955f0f318f5199",
+					"jsonFile" : "target-guardian_msgs__rs-14feb977f7b9168bd52c.json",
+					"name" : "guardian_msgs__rs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "guardian_msgs_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-guardian_msgs_uninstall-86d1b63bbc5da3d00ee0.json",
+					"name" : "guardian_msgs_uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-15c300f0123cba106d9f.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/root/humble_ws/build/guardian_msgs",
+		"source" : "/root/humble_ws/src/guardian_msgs"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

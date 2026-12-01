@@ -1,0 +1,1 @@
+/root/humble_ws/build/guardian_msgs/rosidl_generator_py/guardian_msgs/_guardian_msgs_s.ep.rosidl_typesupport_introspection_c.c

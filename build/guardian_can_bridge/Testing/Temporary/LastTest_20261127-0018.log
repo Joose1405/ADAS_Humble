@@ -1,0 +1,45 @@
+Start testing: Nov 27 00:18 UTC
+----------------------------------------------------------
+1/1 Testing: test_lateral_can_codec
+1/1 Test: test_lateral_can_codec
+Command: "/usr/bin/python3" "-u" "/opt/ros/humble/share/ament_cmake_test/cmake/run_test.py" "/root/humble_ws/build/guardian_can_bridge/test_results/guardian_can_bridge/test_lateral_can_codec.xml" "--package-name" "guardian_can_bridge" "--generate-result-on-success" "--command" "/root/humble_ws/build/guardian_can_bridge/test_lateral_can_codec"
+Directory: /root/humble_ws/build/guardian_can_bridge
+"test_lateral_can_codec" start time: Nov 27 00:18 UTC
+Output:
+----------------------------------------------------------
+-- run_test.py: invoking following command in '/root/humble_ws/build/guardian_can_bridge':
+ - /root/humble_ws/build/guardian_can_bridge/test_lateral_can_codec
+  ok:    caso normal codifica sin forzar valid
+  ok:    ID 201, DLC 8
+  ok:    contador copiado
+  ok:    lat_enable y valid
+  ok:    lim_left ~ +29.79 grados
+  ok:    lim_right ~ -29.79 grados (signo negativo)
+  ok:    zone_left al 80 %
+  ok:    zone_right al 80 %
+  ok:    truncado hacia el centro: nunca mas lejos que el limite real
+  ok:    orden zona <= limite se conserva
+  ok:    contador 255 y lat_enable=0, valid=1 (rango de velocidad)
+  ok:    limite 0 -> 0
+  ok:    zona > limite -> valid=0 y limites en 0
+  ok:    NaN -> valid=0
+  ok:    limite izquierdo negativo -> valid=0
+  ok:    fuera de +-40.96 grados -> valid=0 (no satura en silencio)
+  ok:    valid=0 del Guardian pasa tal cual y lat_enable se conserva
+  ok:    sin mensajes: todo en cero (sin asistencia ni falla)
+  ok:    mensaje fresco: pasa
+  ok:    mensaje vencido: valid=0, lat_enable y contador congelado se conservan
+  ok:    trama vencida: contador 42 quieto, valid=0, lat_enable=1
+FRAME 0C 03 F3 D0 F0 C3 D0 F3
+TODO OK
+-- run_test.py: return code 0
+-- run_test.py: generate result file '/root/humble_ws/build/guardian_can_bridge/test_results/guardian_can_bridge/test_lateral_can_codec.xml' with successful test
+<end of output>
+Test time =   0.07 sec
+----------------------------------------------------------
+Test Passed.
+"test_lateral_can_codec" end time: Nov 27 00:18 UTC
+"test_lateral_can_codec" time elapsed: 00:00:00
+----------------------------------------------------------
+
+End testing: Nov 27 00:18 UTC

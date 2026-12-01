@@ -1,0 +1,45 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from av_msgs/msg/TakeoverRequest.msg
+// generated code does not contain a copyright notice
+
+#include "av_msgs/msg/Reason.idl"
+#include "builtin_interfaces/msg/Time.idl"
+#include "std_msgs/msg/Header.idl"
+
+module av_msgs {
+  module msg {
+    module TakeoverRequest_Constants {
+      const uint8 URGENCY_NONE = 0;
+      @verbatim (language="comment", text=
+        "informational, no action required yet")
+      const uint8 URGENCY_ADVISORY = 1;
+      @verbatim (language="comment", text=
+        "take over when able")
+      const uint8 URGENCY_REQUESTED = 2;
+      @verbatim (language="comment", text=
+        "take over now, stop manoeuvre under way")
+      const uint8 URGENCY_IMMEDIATE = 3;
+    };
+    @verbatim (language="comment", text=
+      "Supervisor to operator interface. Confirmation of handover comes from a" "\n"
+      "detected driver override, never from `deadline` expiring: if the deadline" "\n"
+      "passes with no override, the stop manoeuvre continues to standstill.")
+    struct TakeoverRequest {
+      std_msgs::msg::Header header;
+
+      boolean active;
+
+      uint8 urgency;
+
+      @verbatim (language="comment", text=
+        "originates in the SystemState transition")
+      av_msgs::msg::Reason reason;
+
+      builtin_interfaces::msg::Time deadline;
+
+      @verbatim (language="comment", text=
+        "s, negative once the deadline has passed")
+      float time_remaining;
+    };
+  };
+};

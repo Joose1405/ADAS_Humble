@@ -1,0 +1,64 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from av_msgs/msg/SystemFault.msg
+// generated code does not contain a copyright notice
+
+
+module av_msgs {
+  module msg {
+    module SystemFault_Constants {
+      const uint32 NONE = 0;
+      @verbatim (language="comment", text=
+        "a required node stopped publishing")
+      const uint32 NODE_STALE = 1;
+      @verbatim (language="comment", text=
+        "clock offset beyond tolerance")
+      const uint32 TIME_SYNC = 2;
+      @verbatim (language="comment", text=
+        "localization reported degenerate or failed")
+      const uint32 LOCALIZATION = 4;
+      @verbatim (language="comment", text=
+        "global correction discontinuity flagged")
+      const uint32 LOCALIZATION_JUMP = 8;
+      @verbatim (language="comment", text=
+        "perception reported degraded or failed")
+      const uint32 PERCEPTION = 16;
+      @verbatim (language="comment", text=
+        "leader state valid but extrapolated")
+      const uint32 LEADER_COASTING = 32;
+      @verbatim (language="comment", text=
+        "leader state no longer usable")
+      const uint32 LEADER_LOST = 64;
+      @verbatim (language="comment", text=
+        "path status degraded or failed")
+      const uint32 PLANNING = 128;
+      @verbatim (language="comment", text=
+        "path shorter than required stop distance")
+      const uint32 PATH_TOO_SHORT = 256;
+      @verbatim (language="comment", text=
+        "speed limit envelope degraded or invalid")
+      const uint32 SPEED_ENVELOPE = 512;
+      @verbatim (language="comment", text=
+        "a controller reported unhealthy")
+      const uint32 CONTROL = 1024;
+      @verbatim (language="comment", text=
+        "vehicle status reported a fault")
+      const uint32 VEHICLE = 2048;
+      @verbatim (language="comment", text=
+        "Speedgoat heartbeat not received")
+      const uint32 HEARTBEAT_LOST = 4096;
+      @verbatim (language="comment", text=
+        "driver intervention latched")
+      const uint32 DRIVER_OVERRIDE = 8192;
+      @verbatim (language="comment", text=
+        "emergency stop asserted")
+      const uint32 ESTOP = 16384;
+    };
+    @verbatim (language="comment", text=
+      "Bit mask of active system-level faults, aggregated by the supervisor from" "\n"
+      "per-module status topics. The supervisor never sets a bit on its own" "\n"
+      "inference: every bit corresponds to a module that reported its own failure.")
+    struct SystemFault {
+      uint32 mask;
+    };
+  };
+};

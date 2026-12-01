@@ -1,0 +1,258 @@
+{
+	"configurations" : 
+	[
+		{
+			"directories" : 
+			[
+				{
+					"build" : ".",
+					"childIndexes" : 
+					[
+						1,
+						2
+					],
+					"hasInstallRule" : true,
+					"jsonFile" : "directory-.-e3274d73aae7dd1e7650.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"projectIndex" : 0,
+					"source" : ".",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						18
+					]
+				},
+				{
+					"build" : "v2v_msgs__py",
+					"jsonFile" : "directory-v2v_msgs__py-c9738851c40afef95934.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/root/humble_ws/build/v2v_msgs/v2v_msgs__py",
+					"targetIndexes" : 
+					[
+						5
+					]
+				},
+				{
+					"build" : "v2v_msgs__rs",
+					"jsonFile" : "directory-v2v_msgs__rs-bff43f7b921c4e81d6a0.json",
+					"minimumCMakeVersion" : 
+					{
+						"string" : "3.12"
+					},
+					"parentIndex" : 0,
+					"projectIndex" : 0,
+					"source" : "/root/humble_ws/build/v2v_msgs/v2v_msgs__rs",
+					"targetIndexes" : 
+					[
+						17
+					]
+				}
+			],
+			"name" : "",
+			"projects" : 
+			[
+				{
+					"directoryIndexes" : 
+					[
+						0,
+						1,
+						2
+					],
+					"name" : "v2v_msgs",
+					"targetIndexes" : 
+					[
+						0,
+						1,
+						2,
+						3,
+						4,
+						5,
+						6,
+						7,
+						8,
+						9,
+						10,
+						11,
+						12,
+						13,
+						14,
+						15,
+						16,
+						17,
+						18
+					]
+				}
+			],
+			"targets" : 
+			[
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_build_v2v_msgs_egg::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_build_v2v_msgs_egg-3f49ccfd2bfecce33668.json",
+					"name" : "ament_cmake_python_build_v2v_msgs_egg",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "ament_cmake_python_symlink_v2v_msgs::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-ament_cmake_python_symlink_v2v_msgs-18b35d015378d5941bd4.json",
+					"name" : "ament_cmake_python_symlink_v2v_msgs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-uninstall-fcab97ccc5b841c211b7.json",
+					"name" : "uninstall",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "v2v_msgs::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-v2v_msgs-b404671981a9d29a7eb7.json",
+					"name" : "v2v_msgs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "v2v_msgs__cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-v2v_msgs__cpp-0300a658ea0b0cdaef28.json",
+					"name" : "v2v_msgs__cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 1,
+					"id" : "v2v_msgs__py::@c2fada194636bd33dbb6",
+					"jsonFile" : "target-v2v_msgs__py-2c8eaed01beac4cf9d98.json",
+					"name" : "v2v_msgs__py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "v2v_msgs__rosidl_generator_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-v2v_msgs__rosidl_generator_c-367d45577098e94ac68d.json",
+					"name" : "v2v_msgs__rosidl_generator_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "v2v_msgs__rosidl_generator_py::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-v2v_msgs__rosidl_generator_py-7f886882aed16fc28674.json",
+					"name" : "v2v_msgs__rosidl_generator_py",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "v2v_msgs__rosidl_typesupport_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-v2v_msgs__rosidl_typesupport_c-a4b45515a5546050756f.json",
+					"name" : "v2v_msgs__rosidl_typesupport_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "v2v_msgs__rosidl_typesupport_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-v2v_msgs__rosidl_typesupport_c__pyext-26db9f6dcd5c09f83eea.json",
+					"name" : "v2v_msgs__rosidl_typesupport_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "v2v_msgs__rosidl_typesupport_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-v2v_msgs__rosidl_typesupport_cpp-6c0a58bfcea2f5c4e0f1.json",
+					"name" : "v2v_msgs__rosidl_typesupport_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "v2v_msgs__rosidl_typesupport_fastrtps_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-v2v_msgs__rosidl_typesupport_fastrtps_c-5922a7f6871a3ab53f40.json",
+					"name" : "v2v_msgs__rosidl_typesupport_fastrtps_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "v2v_msgs__rosidl_typesupport_fastrtps_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-v2v_msgs__rosidl_typesupport_fastrtps_c__pyext-de00b897f234f1e3716c.json",
+					"name" : "v2v_msgs__rosidl_typesupport_fastrtps_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "v2v_msgs__rosidl_typesupport_fastrtps_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-v2v_msgs__rosidl_typesupport_fastrtps_cpp-9b6e4ecfacd2c6bc81c8.json",
+					"name" : "v2v_msgs__rosidl_typesupport_fastrtps_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "v2v_msgs__rosidl_typesupport_introspection_c::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-v2v_msgs__rosidl_typesupport_introspection_c-61a8ba891e334f59ec7f.json",
+					"name" : "v2v_msgs__rosidl_typesupport_introspection_c",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "v2v_msgs__rosidl_typesupport_introspection_c__pyext::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-v2v_msgs__rosidl_typesupport_introspection_c__pyext-5c6880aa0c6b03d30da6.json",
+					"name" : "v2v_msgs__rosidl_typesupport_introspection_c__pyext",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "v2v_msgs__rosidl_typesupport_introspection_cpp::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-v2v_msgs__rosidl_typesupport_introspection_cpp-f87000f9c01ca0101c18.json",
+					"name" : "v2v_msgs__rosidl_typesupport_introspection_cpp",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 2,
+					"id" : "v2v_msgs__rs::@d05b7a4ef55cde9d7cb2",
+					"jsonFile" : "target-v2v_msgs__rs-8b567838f258ea71a4bc.json",
+					"name" : "v2v_msgs__rs",
+					"projectIndex" : 0
+				},
+				{
+					"directoryIndex" : 0,
+					"id" : "v2v_msgs_uninstall::@6890427a1f51a3e7e1df",
+					"jsonFile" : "target-v2v_msgs_uninstall-b4b2b58a5094802af901.json",
+					"name" : "v2v_msgs_uninstall",
+					"projectIndex" : 0
+				}
+			]
+		}
+	],
+	"kind" : "codemodel",
+	"paths" : 
+	{
+		"build" : "/root/humble_ws/build/v2v_msgs",
+		"source" : "/root/humble_ws/src/v2v_msgs"
+	},
+	"version" : 
+	{
+		"major" : 2,
+		"minor" : 3
+	}
+}

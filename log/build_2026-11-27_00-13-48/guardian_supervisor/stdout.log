@@ -1,0 +1,89 @@
+-- The C compiler identification is GNU 11.4.0
+-- The CXX compiler identification is GNU 11.4.0
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- Found ament_cmake: 1.3.14 (/opt/ros/humble/share/ament_cmake/cmake)
+-- Found Python3: /usr/bin/python3 (found version "3.10.12") found components: Interpreter 
+-- Override CMake install command with custom implementation using symlinks instead of copying resources
+-- Found rclcpp: 16.0.19 (/opt/ros/humble/share/rclcpp/cmake)
+-- Found rosidl_generator_c: 3.1.9 (/opt/ros/humble/share/rosidl_generator_c/cmake)
+-- Found rosidl_adapter: 3.1.9 (/opt/ros/humble/share/rosidl_adapter/cmake)
+-- Found rosidl_generator_cpp: 3.1.9 (/opt/ros/humble/share/rosidl_generator_cpp/cmake)
+-- Using all available rosidl_typesupport_c: rosidl_typesupport_fastrtps_c;rosidl_typesupport_introspection_c
+-- Using all available rosidl_typesupport_cpp: rosidl_typesupport_fastrtps_cpp;rosidl_typesupport_introspection_cpp
+-- Found rmw_implementation_cmake: 6.1.3 (/opt/ros/humble/share/rmw_implementation_cmake/cmake)
+-- Found rmw_fastrtps_cpp: 6.2.10 (/opt/ros/humble/share/rmw_fastrtps_cpp/cmake)
+-- Found OpenSSL: /usr/lib/x86_64-linux-gnu/libcrypto.so (found version "3.0.2")  
+-- Found FastRTPS: /opt/ros/humble/include  
+-- Using RMW implementation 'rmw_fastrtps_cpp' as default
+-- Looking for pthread.h
+-- Looking for pthread.h - found
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD
+-- Performing Test CMAKE_HAVE_LIBC_PTHREAD - Success
+-- Found Threads: TRUE  
+-- Found geometry_msgs: 4.9.2 (/opt/ros/humble/share/geometry_msgs/cmake)
+-- Found sensor_msgs: 4.9.2 (/opt/ros/humble/share/sensor_msgs/cmake)
+-- Found diagnostic_msgs: 4.9.2 (/opt/ros/humble/share/diagnostic_msgs/cmake)
+-- Found guardian_msgs: 0.1.0 (/root/humble_ws/install/guardian_msgs/share/guardian_msgs/cmake)
+-- Found v2v_msgs: 0.0.0 (/root/humble_ws/install/v2v_msgs/share/v2v_msgs/cmake)
+-- Found av_msgs: 0.2.0 (/root/humble_ws/install/av_msgs/share/av_msgs/cmake)
+-- Configuring done
+-- Generating done
+-- Build files have been written to: /root/humble_ws/build/guardian_supervisor
+[ 12%] [32mBuilding CXX object CMakeFiles/guardian_supervisor_v2_node.dir/src/guardian_supervisor_v2_node.cpp.o[0m
+[ 25%] [32mBuilding CXX object CMakeFiles/speedgoat_adas_mock_node.dir/src/speedgoat_adas_mock_node.cpp.o[0m
+[ 37%] [32mBuilding CXX object CMakeFiles/guardian_supervisor_node.dir/src/guardian_supervisor_node.cpp.o[0m
+[ 50%] [32mBuilding CXX object CMakeFiles/guardian_supervisor_v3_node.dir/src/guardian_supervisor_v3_node.cpp.o[0m
+[ 62%] [32m[1mLinking CXX executable guardian_supervisor_v2_node[0m
+[ 75%] [32m[1mLinking CXX executable guardian_supervisor_node[0m
+[ 75%] Built target guardian_supervisor_v2_node
+[ 75%] Built target guardian_supervisor_node
+[ 87%] [32m[1mLinking CXX executable speedgoat_adas_mock_node[0m
+[ 87%] Built target speedgoat_adas_mock_node
+[100%] [32m[1mLinking CXX executable guardian_supervisor_v3_node[0m
+[100%] Built target guardian_supervisor_v3_node
+-- Install configuration: ""
+-- Execute custom install script
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/lib/guardian_supervisor/guardian_supervisor_node
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/lib/guardian_supervisor/guardian_supervisor_v2_node
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/lib/guardian_supervisor/guardian_supervisor_v3_node
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/lib/guardian_supervisor/speedgoat_adas_mock_node
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/lib/guardian_supervisor/mock_vehicle_tester.py
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/lib/guardian_supervisor/xbox_custom_teleop.py
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/lib/guardian_supervisor/bridge_carla_connector.py
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/lib/guardian_supervisor/analyze_replay.py
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/lib/guardian_supervisor/analyze_log.py
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/config/guardian_params.yaml
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/config/guardian_v3.yaml
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/config/speedgoat_adas_mock.yaml
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/config/xbox_custom_teleop_params.yaml
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/config/xbox_teleop.yaml
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/launch/__pycache__/replay_open_loop.launch.cpython-312.pyc
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/launch/guardian_launch.py
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/launch/guardian_v3.launch.py
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/launch/guardian_validation.launch.py
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/launch/replay_open_loop.launch.py
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/launch/teleop_joy_launch.py
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/ament_index/resource_index/package_run_dependencies/guardian_supervisor
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/ament_index/resource_index/parent_prefix_path/guardian_supervisor
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/environment/ament_prefix_path.sh
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/environment/ament_prefix_path.dsv
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/environment/path.sh
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/environment/path.dsv
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/local_setup.bash
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/local_setup.sh
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/local_setup.zsh
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/local_setup.dsv
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/package.dsv
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/ament_index/resource_index/packages/guardian_supervisor
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/cmake/guardian_supervisorConfig.cmake
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/cmake/guardian_supervisorConfig-version.cmake
+-- Symlinking: /root/humble_ws/install/guardian_supervisor/share/guardian_supervisor/package.xml

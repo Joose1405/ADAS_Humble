@@ -1,0 +1,101 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from guardian_msgs/msg/GuardianEnvelope.msg
+// generated code does not contain a copyright notice
+
+#include "std_msgs/msg/Header.idl"
+
+module guardian_msgs {
+  module msg {
+    module GuardianEnvelope_Constants {
+      @verbatim (language="comment", text=
+        "bandera enabled = false: el Guardian NO limita nada (envolvente neutra)")
+      const uint8 STATE_OFF = 0;
+      @verbatim (language="comment", text=
+        "esperando la primera velocidad valida")
+      const uint8 STATE_INIT = 1;
+      @verbatim (language="comment", text=
+        "supervisando con los limites normales")
+      const uint8 STATE_NOMINAL = 2;
+      @verbatim (language="comment", text=
+        "modo limitado: el tope baja hasta el piso y espera reinicio explicito")
+      const uint8 STATE_LIMP = 3;
+      @verbatim (language="comment", text=
+        "sin velocidad valida")
+      const uint16 REASON_SPEED_STALE = 1;
+      @verbatim (language="comment", text=
+        "sin demanda de direccion valida (solo degrada el suavizado)")
+      const uint16 REASON_STEER_STALE = 2;
+      @verbatim (language="comment", text=
+        "falla declarada desde fuera")
+      const uint16 REASON_EXTERNAL_FAULT = 4;
+      @verbatim (language="comment", text=
+        "bandera enabled = false")
+      const uint16 REASON_DISABLED = 8;
+      @verbatim (language="comment", text=
+        "en LIMP, esperando reinicio explicito")
+      const uint16 REASON_LIMP_HOLD = 16;
+      @verbatim (language="comment", text=
+        "limite de zona sin dato valido/fresco (informativo; no lleva a LIMP)")
+      const uint16 REASON_ZONE_STALE = 32;
+    };
+    @verbatim (language="comment", text=
+      "Envolvente de seguridad calculada por el Guardian (v3). NO es un comando de conduccion:" "\n"
+      "son TOPES que el actuador debe respetar. Solo puede restringir (nunca suma aceleracion," "\n"
+      "nunca pide mas direccion de la que pide el conductor)." "\n"
+      "" "\n"
+      "Publicado a frecuencia FIJA (aunque nada cambie), para que un Guardian colgado se note" "\n"
+      "como un `counter` que no sube y no como silencio ambiguo. El consumidor debe verificar" "\n"
+      "que `counter` incremento desde el mensaje anterior." "\n"
+      "" "\n"
+      "Convenciones (REP-103): angulos de RUEDA en rad, positivo a la izquierda; SI.")
+    struct GuardianEnvelope {
+      @verbatim (language="comment", text=
+        "stamp = instante del calculo (reloj ROS); frame_id vacio")
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "DEBE subir en cada mensaje")
+      uint16 counter;
+
+      @verbatim (language="comment", text=
+        "STATE_*")
+      uint8 state;
+
+      @verbatim (language="comment", text=
+        "false => envolvente neutra (OFF); no aplicar nada")
+      boolean active;
+
+      @verbatim (language="comment", text=
+        "mascara de REASON_*")
+      uint16 reason;
+
+      @verbatim (language="comment", text=
+        "m/s, velocidad corregida usada (ultima valida)")
+      float speed;
+
+      @verbatim (language="comment", text=
+        "m/s, tope de velocidad. Primario: el actuador lo hace cumplir")
+      float speed_cap;
+
+      @verbatim (language="comment", text=
+        "m/s^2 <= 0, peticion de freno mientras el Guardian vive (auxiliar)")
+      float brake_request;
+
+      @verbatim (language="comment", text=
+        "rad de rueda >= 0, tope duro de |angulo|")
+      float steer_limit;
+
+      @verbatim (language="comment", text=
+        "rad de rueda con signo: la demanda ya suavizada (NaN si no hay demanda)")
+      float steer_shaped;
+
+      @verbatim (language="comment", text=
+        "rad/s de rueda")
+      float steer_rate_limit;
+
+      boolean speed_limit_active;
+
+      boolean lateral_limit_active;
+    };
+  };
+};

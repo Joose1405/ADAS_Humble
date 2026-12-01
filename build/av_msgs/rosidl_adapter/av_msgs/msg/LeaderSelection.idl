@@ -1,0 +1,171 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from av_msgs/msg/LeaderSelection.msg
+// generated code does not contain a copyright notice
+
+#include "av_msgs/msg/LeaderCandidate.idl"
+#include "std_msgs/msg/Header.idl"
+
+module av_msgs {
+  module msg {
+    module LeaderSelection_Constants {
+      @verbatim (language="comment", text=
+        "nothing survived the gate")
+      const uint8 STATUS_NO_CANDIDATES = 0;
+      @verbatim (language="comment", text=
+        "candidates exist, none scored above score_min")
+      const uint8 STATUS_BELOW_THRESHOLD = 1;
+      @verbatim (language="comment", text=
+        "a leading candidate exists, dwell not yet met")
+      const uint8 STATUS_CONVERGING = 2;
+      @verbatim (language="comment", text=
+        "designation stable and gates passed")
+      const uint8 STATUS_LOCKED = 3;
+      @verbatim (language="comment", text=
+        "a challenger is accumulating dwell against the incumbent." "\n"        "  NEVER SET by leader_latch_node: once" "\n"        "  latched, no other vehicle can become the" "\n"        "  leader, so there are no challengers. Kept" "\n"        "  for a selector that re-decides; a consumer" "\n"        "  must not treat its absence as a fault.")
+      const uint8 STATUS_SWITCHING = 4;
+      @verbatim (language="comment", text=
+        "the designated track disappeared")
+      const uint8 STATUS_LOST = 5;
+      const uint8 PREDICTOR_NONE = 0;
+      @verbatim (language="comment", text=
+        "acquisition: ego curvature, wide corridor")
+      const uint8 PREDICTOR_YAW_RATE_ARC = 1;
+      @verbatim (language="comment", text=
+        "maintenance: the leader's own measured path")
+      const uint8 PREDICTOR_LEADER_TRAIL = 2;
+    };
+    @verbatim (language="comment", text=
+      "Output of leader_selector. Published every cycle, whether or not a leader is" "\n"
+      "designated -- silence must mean a dead node, never \"nothing to report\"." "\n"
+      "" "\n"
+      "This is NOT LeaderState. The estimator remains the sole publisher of" "\n"
+      "LeaderState; this message carries the selector's verdict and the evidence" "\n"
+      "behind it. Splitting them keeps one publisher per topic and lets the two" "\n"
+      "nodes run at different rates." "\n"
+      "" "\n"
+      "LOCK QUALITY -- why this message is more than a track_id" "\n"
+      "" "\n"
+      "Promotion from MODE_ACQUIRING to MODE_TRACKING is a JOINT decision that" "\n"
+      "neither node can make alone:" "\n"
+      "" "\n"
+      "  selector owns   \"is this the right object, and has that been stable\"" "\n"
+      "  estimator owns  \"is the state estimate good enough to drive on\"" "\n"
+      "" "\n"
+      "The estimator publishes `mode` but cannot evaluate the selector's half. The" "\n"
+      "lock-quality fields below are that half, published so the estimator can AND" "\n"
+      "them with its own dimension-completeness test." "\n"
+      "" "\n"
+      "Both nodes count cycles, and that is correct rather than duplicated: they" "\n"
+      "count different predicates over different quantities. Consequence worth" "\n"
+      "knowing -- time to promote is the MAX of the two dwells, not either alone," "\n"
+      "so engagement can take longer than N_acquire suggests.")
+    struct LeaderSelection {
+      @verbatim (language="comment", text=
+        "stamp = the object list's validity time," "\n"
+        "  NOT publish time. Same rule as LeaderState.")
+      std_msgs::msg::Header header;
+
+      uint8 status;
+
+      @verbatim (language="comment", text=
+        "0 when there is no designation")
+      uint32 designated_track_id;
+
+      boolean designation_valid;
+
+      @verbatim (language="comment", text=
+        "---- lock quality: the selector's half of the promotion predicate ----------" "\n"
+        "designated candidate passed every gate")
+      boolean gate_passed;
+
+      @verbatim (language="comment", text=
+        "p_in_path above threshold")
+      boolean in_path_gate_passed;
+
+      @verbatim (language="comment", text=
+        "both confidences above their thresholds")
+      boolean confidence_gate_passed;
+
+      @verbatim (language="comment", text=
+        "score of the designated candidate, 0.0-1.0")
+      float lock_score;
+
+      @verbatim (language="comment", text=
+        "consecutive cycles the designation has held")
+      uint16 dwell_cycles;
+
+      @verbatim (language="comment", text=
+        "N_acquire or N_switch, whichever applies now")
+      uint16 dwell_required;
+
+      @verbatim (language="comment", text=
+        "how far ahead the designated candidate was," "\n"
+        "  IN THE UNITS OF THE SELECTION RULE. Under" "\n"
+        "  nearest-ahead selection that is METRES of" "\n"
+        "  arc length to the next candidate, not a" "\n"
+        "  score difference: there is no score to" "\n"
+        "  subtract, and inventing one to fill this" "\n"
+        "  field would read as information nobody" "\n"
+        "  measured." "\n"
+        "  SMALL MARGIN IS A WARNING: a leader chosen" "\n"
+        "  by a metre over a similar adjacent vehicle" "\n"
+        "  is a latch that could as easily have gone" "\n"
+        "  the other way. It matters MORE here than" "\n"
+        "  under a switching selector, because nothing" "\n"
+        "  re-examines the choice afterwards: this is" "\n"
+        "  the only record that the acquisition was" "\n"
+        "  ambiguous.")
+      float runner_up_margin;
+
+      @verbatim (language="comment", text=
+        "---- path prediction ------------------------------------------------------" "\n"
+        "which predictor produced d_perp this cycle")
+      uint8 path_predictor;
+
+      @verbatim (language="comment", text=
+        "m, 0.0 if no trail. Drives the switch from" "\n"
+        "  arc to trail once it exceeds the minimum.")
+      float trail_length;
+
+      @verbatim (language="comment", text=
+        "---- identity changes -----------------------------------------------------" "\n"
+        "ORIGINATES HERE. LeaderState.track_id_changed" "\n"
+        "  is the estimator forwarding this flag.")
+      boolean track_id_changed;
+
+      @verbatim (language="comment", text=
+        "0 if there was no prior designation")
+      uint32 previous_track_id;
+
+      @verbatim (language="comment", text=
+        "---- evidence -------------------------------------------------------------" "\n"
+        "designated first, then ranked." "\n"
+        "Bounded to avoid allocation in the loop, and" "\n"
+        "because a scene with more than eight gated" "\n"
+        "candidates is not one to engage in anyway.")
+      sequence<av_msgs::msg::LeaderCandidate, 8> candidates;
+
+      @verbatim (language="comment", text=
+        "---- the proposal (fantastico_tracking, 2026-10-16) ------------------------" "\n"
+        "While nothing is latched the selector still ranks the candidates every cycle;" "\n"
+        "the best one is the PROPOSAL: the vehicle an engage would latch. The HMI shows" "\n"
+        "it before the operator engages, so latching is never a surprise. An engage on" "\n"
+        "a ready proposal latches exactly that vehicle on that cycle." "\n"
+        "the follower will latch: the operator engaged and" "\n"
+        "  no loss since (a loss disarms: engage again)")
+      boolean armed;
+
+      @verbatim (language="comment", text=
+        "0 when there is no proposal or a leader is latched")
+      uint32 proposed_track_id;
+
+      @verbatim (language="comment", text=
+        "consecutive cycles it has been the best candidate")
+      uint16 proposal_dwell_cycles;
+
+      @verbatim (language="comment", text=
+        "dwell met with a clear margin: an engage latches it now")
+      boolean proposal_ready;
+    };
+  };
+};

@@ -1,0 +1,1 @@
+/root/humble_ws/build/guardian_supervisor/ament_cmake_environment_hooks/local_setup.bash

@@ -1,0 +1,11 @@
+can_speed_node:
+  ros__parameters:
+    signal_name: "Speed"          # señal dentro del DBC
+    frame_id: 23                  # 0x17 = gnss_speed (usa -1 si el nombre de la señal es único)
+    poll_period: 0.01             # s entre lecturas del bus
+    publish_float: true           # Float32 (dashboard); su escala se define en el launch (scale)
+    topic_name: "vehicle/speed_kmh"
+    publish_twist: true           # TwistStamped en m/s (otros nodos)
+    twist_topic_name: "vehicle/speed"
+    to_mps: 1.0                   # la señal Speed del DBC ya está en m/s
+    header_frame_id: "base_link"

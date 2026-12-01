@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>can_speed_bridge</name>
+  <version>0.2.0</version>
+  <description>Lee tramas de SocketCAN, decodifica una señal de velocidad con un DBC y la publica en ROS 2 (Float32 y TwistStamped).</description>
+  <maintainer email="jose-a@example.com">jose-a</maintainer>
+  <license>MIT</license>
+
+  <depend>rclpy</depend>
+  <depend>std_msgs</depend>
+  <depend>geometry_msgs</depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <!-- Dependencias de Python no gestionadas por rosdep: python-can y cantools (ver README.md) -->
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

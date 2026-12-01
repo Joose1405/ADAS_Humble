@@ -1,0 +1,1 @@
+/root/humble_ws/build/av_msgs/ament_cmake_python/av_msgs/av_msgs.egg-info/SOURCES.txt

@@ -1,0 +1,112 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from av_msgs/msg/SystemState.msg
+// generated code does not contain a copyright notice
+
+#include "av_msgs/msg/Reason.idl"
+#include "av_msgs/msg/SystemFault.idl"
+#include "builtin_interfaces/msg/Time.idl"
+#include "std_msgs/msg/Header.idl"
+
+module av_msgs {
+  module msg {
+    module SystemState_Constants {
+      @verbatim (language="comment", text=
+        "nodes and TF coming up, Speedgoat in Home")
+      const uint8 STATE_INIT = 0;
+      @verbatim (language="comment", text=
+        "relays commanded, actuator homing in progress")
+      const uint8 STATE_ARMING = 1;
+      @verbatim (language="comment", text=
+        "Speedgoat in Preset, driver driving")
+      const uint8 STATE_IDLE = 2;
+      @verbatim (language="comment", text=
+        "awaiting leader lock")
+      const uint8 STATE_ACQUIRING = 3;
+      @verbatim (language="comment", text=
+        "locked, awaiting operator ENGAGE")
+      const uint8 STATE_READY = 4;
+      @verbatim (language="comment", text=
+        "AV commands executed")
+      const uint8 STATE_FOLLOWING = 5;
+      @verbatim (language="comment", text=
+        "leader occluded, headway widened")
+      const uint8 STATE_DEGRADED_COAST = 6;
+      @verbatim (language="comment", text=
+        "fault, Speedgoat in Preset. HOLDS THE" "\n"        "  RELAYS unconditionally. Exits to IDLE.")
+      const uint8 STATE_ERROR = 7;
+      @verbatim (language="comment", text=
+        "system-initiated hand-back, with a timer")
+      const uint8 STATE_TRANSITION_OFF = 8;
+      @verbatim (language="comment", text=
+        "relays DROPPED, Speedgoat in Home, re-home" "\n"        "  required. E-stop, spontaneous loss of" "\n"        "  Preset, or a failed homing sweep." "\n"        "  Exits to ARMING on an operator reset.")
+      const uint8 STATE_HALTED_ACTUATORS = 9;
+    };
+    @verbatim (language="comment", text=
+      "FSM revision 10. HALTED_ACTUATORS is added; ERROR stays, and the conditional" "\n"
+      "relay behaviour that rev 9 evaluated at publish time is promoted to a state." "\n"
+      "" "\n"
+      "WHY. Rev 9's ERROR had TWO actuation authorities selected at runtime:" "\n"
+      "relays_enable = (spdg_state == PRESET), with the exit target branching on the" "\n"
+      "same condition. One state, two authorities, violating the rule that a state" "\n"
+      "maps to a DISTINCT actuation authority. Rev 10 splits them:" "\n"
+      "" "\n"
+      "  ERROR              relays HELD, Speedgoat in Preset. Recovery is free." "\n"
+      "  HALTED_ACTUATORS   relays DROPPED, Speedgoat in Home. Recovery costs" "\n"
+      "                     another ~15 s homing sweep on a static vehicle." "\n"
+      "" "\n"
+      "The discriminator is not \"was it an e-stop\" but \"are the actuators still" "\n"
+      "homed\". A spontaneous fall back to Home, and a FAILED HOMING SWEEP, have the" "\n"
+      "same recovery cost as an e-stop and therefore reach the same state. Which" "\n"
+      "cause occurred is carried in `reason`: ESTOP, PRESET_LOST or HOMING_FAILED." "\n"
+      "" "\n"
+      "WHAT THIS BUYS. The rev 9 invariant read \"no moving state may reach ERROR" "\n"
+      "EXCEPT by e-stop\". Rev 10 removes the exception: e-stop now routes to" "\n"
+      "HALTED_ACTUATORS, so entry to ERROR implies the vehicle was not under" "\n"
+      "autonomous motion, with no carve-out to remember. That is assertable." "\n"
+      "" "\n"
+      "CRITICAL PROPERTY OF HALTED_ACTUATORS. It must NOT command relays_enable." "\n"
+      "That signal is what drives Home -> Preset, so holding it high while the" "\n"
+      "Speedgoat sits in Home would start a homing sweep unprompted -- immediately" "\n"
+      "after a homing failure, or the instant an e-stop cleared, possibly on a" "\n"
+      "rolling vehicle. In rev 9 this was an override at publish time; here it is a" "\n"
+      "constant row in the authority table, which cannot be bypassed." "\n"
+      "" "\n"
+      "NUMBERING. 9 is APPENDED. Rev 9 bags decode unchanged; a recording made" "\n"
+      "before this revision still means what it meant." "\n"
+      "" "\n"
+      "ARMING remains a STARTUP PHASE: commanding spdg_enable_relays runs a ~15 s" "\n"
+      "actuator homing sweep on a static vehicle, once per system startup.")
+    struct SystemState {
+      @verbatim (language="comment", text=
+        "FAULT ROUTING, by whether the vehicle is under autonomous motion:" "\n"
+        "" "\n"
+        "  ARMING                             -> HALTED_ACTUATORS (homing failed; the" "\n"
+        "        actuators are NOT homed, so IDLE would be a lie about the hardware)" "\n"
+        "  ACQUIRING, READY, ordinary fault   -> ERROR, relays held" "\n"
+        "  FOLLOWING, DEGRADED_COAST          -> TRANSITION_OFF, authority retained" "\n"
+        "        through the hand-back window" "\n"
+        "  e-stop / Preset lost, anywhere     -> HALTED_ACTUATORS" "\n"
+        "" "\n"
+        "THE PROPERTY THAT MUST NOT BE BROKEN. ERROR clears autonomous_enable. That is" "\n"
+        "safe only because nothing is rolling under our command in any state that can" "\n"
+        "reach it. Check this before adding an edge into ERROR.")
+      std_msgs::msg::Header header;
+
+      uint16 counter;
+
+      uint8 state;
+
+      @verbatim (language="comment", text=
+        "why the current state was entered")
+      av_msgs::msg::Reason reason;
+
+      builtin_interfaces::msg::Time state_entered;
+
+      av_msgs::msg::SystemFault faults;
+
+      @verbatim (language="comment", text=
+        "true in manual override and emergency stop")
+      boolean latched;
+    };
+  };
+};

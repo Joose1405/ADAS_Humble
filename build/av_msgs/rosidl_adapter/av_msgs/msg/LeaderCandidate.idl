@@ -1,0 +1,78 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from av_msgs/msg/LeaderCandidate.msg
+// generated code does not contain a copyright notice
+
+
+module av_msgs {
+  module msg {
+    module LeaderCandidate_Constants {
+      const uint8 GATE_PASSED = 0;
+      @verbatim (language="comment", text=
+        "not a vehicle class")
+      const uint8 GATE_REJECT_CLASS = 1;
+      @verbatim (language="comment", text=
+        "behind ego, or beyond the sensor horizon")
+      const uint8 GATE_REJECT_RANGE = 2;
+      @verbatim (language="comment", text=
+        "outside the corridor around the predicted path")
+      const uint8 GATE_REJECT_CORRIDOR = 3;
+      @verbatim (language="comment", text=
+        "implausible closing speed")
+      const uint8 GATE_REJECT_RANGE_RATE = 4;
+      @verbatim (language="comment", text=
+        "track still tentative, not confirmed")
+      const uint8 GATE_REJECT_UNCONFIRMED = 5;
+      @verbatim (language="comment", text=
+        "track has no recent measurement")
+      const uint8 GATE_REJECT_STALE = 6;
+    };
+    @verbatim (language="comment", text=
+      "One scored candidate from a single selector cycle." "\n"
+      "" "\n"
+      "The same shape is used for the designated leader and for the runners-up, so" "\n"
+      "a consumer can compare them directly rather than parsing two layouts. That" "\n"
+      "reuse is why this is a nested message rather than fields inlined into" "\n"
+      "LeaderSelection." "\n"
+      "" "\n"
+      "Rejected candidates ARE included, with gate_result naming the gate that" "\n"
+      "rejected them. This is what turns \"no candidates\" -- undiagnosable -- into" "\n"
+      "\"three objects, all rejected on corridor width\", which points at the path" "\n"
+      "predictor rather than at the detector.")
+    struct LeaderCandidate {
+      uint32 track_id;
+
+      uint8 gate_result;
+
+      @verbatim (language="comment", text=
+        "0.0-1.0 combined score. 0.0 if gated out.")
+      float score;
+
+      @verbatim (language="comment", text=
+        "0.0-1.0 in-path probability")
+      float p_in_path;
+
+      @verbatim (language="comment", text=
+        "0.0-1.0, from the detector")
+      float detection_confidence;
+
+      @verbatim (language="comment", text=
+        "0.0-1.0, existence probability or M-of-N proxy")
+      float tracking_confidence;
+
+      @verbatim (language="comment", text=
+        "m, candidate x in ego body frame")
+      float range;
+
+      @verbatim (language="comment", text=
+        "m, candidate y in ego body frame, left positive")
+      float lateral_offset;
+
+      @verbatim (language="comment", text=
+        "m, perpendicular distance to the PREDICTED PATH." "\n"
+        "  Differs from lateral_offset on a curve --" "\n"
+        "  that difference is the whole reason the path" "\n"
+        "  predictor exists.")
+      float d_perp;
+    };
+  };
+};

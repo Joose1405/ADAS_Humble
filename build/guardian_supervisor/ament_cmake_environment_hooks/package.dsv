@@ -1,0 +1,4 @@
+source;share/guardian_supervisor/local_setup.bash
+source;share/guardian_supervisor/local_setup.dsv
+source;share/guardian_supervisor/local_setup.sh
+source;share/guardian_supervisor/local_setup.zsh

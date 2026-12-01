@@ -1,0 +1,31 @@
+// generated from rosidl_adapter/resource/msg.idl.em
+// with input from av_msgs/msg/VelocityReport.msg
+// generated code does not contain a copyright notice
+
+#include "std_msgs/msg/Header.idl"
+
+module av_msgs {
+  module msg {
+    @verbatim (language="comment", text=
+      "Vehicle-frame velocity estimated on the Speedgoat from wheel speeds and" "\n"
+      "inertial signals. Available under GNSS loss, so it remains usable as a CACC" "\n"
+      "and localization input in degraded modes.")
+    struct VelocityReport {
+      std_msgs::msg::Header header;
+
+      @verbatim (language="comment", text=
+        "m/s, x forward")
+      float longitudinal_velocity;
+
+      @verbatim (language="comment", text=
+        "m/s, y left")
+      float lateral_velocity;
+
+      @verbatim (language="comment", text=
+        "rad/s, counter-clockwise positive")
+      float yaw_rate;
+
+      boolean valid;
+    };
+  };
+};

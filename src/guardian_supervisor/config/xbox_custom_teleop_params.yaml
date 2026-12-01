@@ -1,0 +1,13 @@
+joy_node:
+  ros__parameters:
+    device_id: 0
+    deadzone: 0.05
+    autorepeat_rate: 20.0
+
+xbox_custom_teleop:
+  ros__parameters:
+    max_speed: 20.0     # m/s (~72 km/h)
+    max_yaw: 1.0        # rad/s
+    axis_yaw: 0         # Stick izquierdo horizontal
+    axis_rt: 5          # Gatillo RT
+    deadzone: 0.03
