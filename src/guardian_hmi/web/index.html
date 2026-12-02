@@ -107,6 +107,20 @@ details.consola[open] summary::after{content:"Ocultar"}
 .chip.aviso{color:#2b1d00;background:var(--limita);border-color:transparent}
 .chip.no{color:#fff;background:color-mix(in srgb,var(--limp) 70%,var(--panel));border-color:transparent}
 
+/* ---------- volante ---------- */
+.volante{display:grid;grid-template-columns:minmax(230px,330px) minmax(0,1fr);gap:22px;align-items:start}
+.volante svg{width:100%;height:auto;display:block}
+.vol-info{display:flex;flex-direction:column;gap:12px;min-width:0}
+.aviso-vol{border-radius:10px;padding:11px 14px;font:600 21px/1.2 var(--f-cond);background:var(--panel-2);border-left:5px solid var(--apagado)}
+.aviso-vol small{display:block;font:400 14px/1.35 var(--f-texto);color:var(--tenue);margin-top:3px}
+.aviso-vol.libre{border-left-color:var(--nominal)}
+.aviso-vol.cerca{border-left-color:var(--limita);background:color-mix(in srgb,var(--limita) 16%,var(--panel-2))}
+.aviso-vol.limita{border-left-color:var(--limp);background:color-mix(in srgb,var(--limp) 24%,var(--panel-2));animation:pulso 1s ease-in-out infinite}
+@keyframes pulso{50%{background:color-mix(in srgb,var(--limp) 8%,var(--panel-2))}}
+.volante .datos{max-width:none;margin-top:0;grid-template-columns:repeat(4,1fr)}
+.lienzo-vol{position:relative;height:130px}
+.lienzo-vol canvas{position:absolute;inset:0;width:100%;height:100%}
+
 /* ---------- linea de tiempo ---------- */
 .cab-tiempo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
 .cab-tiempo h2{margin:0}
@@ -161,7 +175,7 @@ body.destello::after{content:"";position:fixed;inset:0;pointer-events:none;box-s
 .relativo{position:relative}
 
 @media (max-width:1180px){.tablero{grid-template-columns:1fr}.riel{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
-@media (max-width:860px){.principal{grid-template-columns:1fr}.fila3{grid-template-columns:1fr}.franja{flex-wrap:wrap}.franja .meta{margin-left:0;justify-content:flex-start}}
+@media (max-width:860px){.volante{grid-template-columns:1fr}.volante svg{max-width:330px;margin:0 auto}.volante .datos{grid-template-columns:repeat(2,1fr)}.principal{grid-template-columns:1fr}.fila3{grid-template-columns:1fr}.franja{flex-wrap:wrap}.franja .meta{margin-left:0;justify-content:flex-start}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -247,6 +261,29 @@ body.destello::after{content:"";position:fixed;inset:0;pointer-events:none;box-s
         <div class="dato"><span>Latido lateral</span><b id="dLatCnt">--</b></div>
       </div>
       <div class="chips" id="chipsLat"></div>
+    </section>
+
+    <section class="panel ancho" aria-labelledby="hVol">
+      <h2 id="hVol">Volante<span id="volSub">giro medido</span></h2>
+      <div class="volante">
+        <svg id="volanteSvg" viewBox="0 0 320 300" role="img" aria-label="Volante"></svg>
+        <div class="vol-info">
+          <div class="aviso-vol" id="avisoVol" role="status" aria-live="polite">Sin dato de dirección<small id="avisoVolSub">Esperando /vehicle/steering_report.</small></div>
+          <div class="datos">
+            <div class="dato"><span>Volante</span><b id="vVol">--<small>°</small></b></div>
+            <div class="dato"><span>Rueda</span><b id="vRueda">--<small>°</small></b></div>
+            <div class="dato"><span>Permitido en volante</span><b id="vLim">--<small>°</small></b></div>
+            <div class="dato"><span id="vCanEt">Volante CAN</span><b id="vCan">--<small>°</small></b></div>
+          </div>
+          <div class="leyenda">
+            <span><i style="background:var(--tinta)"></i>Volante</span>
+            <span><i style="background:var(--zona)"></i>Comandado (Speedgoat)</span>
+            <span><i style="background:var(--nominal)"></i>Límite del Guardian</span>
+            <span><i style="background:var(--limita)"></i>Zona de aproximación</span>
+          </div>
+          <div class="lienzo-vol"><canvas id="graficaVol"></canvas></div>
+        </div>
+      </div>
     </section>
 
     <section class="panel ancho" aria-labelledby="hTiempo">
@@ -362,6 +399,7 @@ function recibir(f) {
   pintarEstado(f, env, congelado);
   pintarDial(f, env, congelado);
   pintarDireccion(f, env, congelado);
+  pintarVolante(f, env, congelado);
   pintarMandos(f, env, congelado);
   pintarCausas(env, congelado);
   pintarTopicos(f.topicos || []);
@@ -564,6 +602,185 @@ function pintarDireccion(f, env, congelado) {
     if (env && env.lateral_limit_active) chips.push(["aviso", "Dirección limitada (0.3 g)"]);
   }
   $("chipsLat").innerHTML = chips.map(([c, t]) => `<span class="chip ${c}">${t}</span>`).join("");
+}
+
+/* =====================================================================
+   Volante: gira con el angulo medido; el arco de arriba son los limites del
+   Guardian convertidos a grados de volante (rueda * relacion_direccion)
+   ===================================================================== */
+const VO = {cx: 160, cy: 168, rEsc: 142, barrido: 118, rAro: 98};
+const V = {};
+function pv(phi, r) { const t = phi * Math.PI / 180; return [VO.cx + r * Math.sin(t), VO.cy - r * Math.cos(t)]; }
+function arcoV(p1, p2, r) {
+  if (p2 < p1) [p1, p2] = [p2, p1];
+  if (p2 - p1 < 0.2) p2 = p1 + 0.2;
+  const [x1, y1] = pv(p1, r), [x2, y2] = pv(p2, r);
+  return `M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${p2 - p1 > 180 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+}
+function construirVolante() {
+  const s = $("volanteSvg"); s.innerHTML = "";
+  V.pista = el("path", {fill: "none", stroke: css("--panel-2"), "stroke-width": 14, "stroke-linecap": "round"}, s);
+  V.fuera = el("g", {}, s);
+  V.fIzq = el("path", {fill: "none", stroke: css("--limp"), "stroke-width": 14, opacity: .35}, V.fuera);
+  V.fDer = el("path", {fill: "none", stroke: css("--limp"), "stroke-width": 14, opacity: .35}, V.fuera);
+  V.perm = el("path", {fill: "none", stroke: css("--nominal"), "stroke-width": 14, opacity: .55}, s);
+  V.zIzq = el("path", {fill: "none", stroke: css("--limita"), "stroke-width": 14, opacity: .8}, s);
+  V.zDer = el("path", {fill: "none", stroke: css("--limita"), "stroke-width": 14, opacity: .8}, s);
+  V.marcas = el("g", {}, s);
+  V.cmd = el("line", {stroke: css("--zona"), "stroke-width": 3, "stroke-linecap": "round"}, s);
+  V.ptr = el("path", {d: "M0 8 L-8 -6 L8 -6 Z", fill: css("--tinta")}, s);
+  // el volante (gira)
+  V.rueda = el("g", {style: "transition:transform .08s linear"}, s);
+  V.aro = el("circle", {cx: 0, cy: 0, r: VO.rAro, fill: "none", stroke: "#0d171f", "stroke-width": 20}, V.rueda);
+  V.aroLuz = el("circle", {cx: 0, cy: 0, r: VO.rAro, fill: "none", stroke: css("--linea"), "stroke-width": 3}, V.rueda);
+  for (const a of [0, 180]) { const t = a * Math.PI / 180; el("line", {x1: 30 * Math.cos(t), y1: 30 * Math.sin(t), x2: (VO.rAro - 8) * Math.cos(t), y2: (VO.rAro - 8) * Math.sin(t), stroke: "#0d171f", "stroke-width": 18, "stroke-linecap": "round"}, V.rueda); }
+  el("line", {x1: 0, y1: 30, x2: 0, y2: VO.rAro - 8, stroke: "#0d171f", "stroke-width": 22, "stroke-linecap": "round"}, V.rueda);
+  el("circle", {cx: 0, cy: 0, r: 40, fill: css("--panel-2"), stroke: "#0d171f", "stroke-width": 6}, V.rueda);
+  V.marca = el("rect", {x: -6, y: -VO.rAro - 11, width: 12, height: 22, rx: 3, fill: css("--limita")}, V.rueda);
+  // lectura al centro (no gira)
+  V.num = el("text", {x: VO.cx, y: VO.cy + 9, "text-anchor": "middle", fill: css("--tinta"), "font-family": css("--f-cond"), "font-weight": 600, "font-size": 28}, s);
+  V.lado = el("text", {x: VO.cx, y: VO.cy + 27, "text-anchor": "middle", fill: css("--tenue"), "font-family": css("--f-texto"), "font-size": 12}, s);
+  V.escala = null;
+}
+function nivelVolante(f, env, congelado, a) {
+  // a: angulo de rueda medido (rad, + izquierda). Devuelve [clase, titulo, detalle]
+  const lat = f.lat;
+  if (a === null) return ["", "Sin dato de dirección", `Esperando ${f.params?.topico_direccion || "/vehicle/steering_report"}.`];
+  if (!env || congelado) return ["", "Solo lectura", "El Guardian no está corriendo: el volante se muestra, nadie lo limita."];
+  if (!env.active) return ["", "Solo lectura", "Límites desactivados (enabled=false): el Guardian no limita la dirección."];
+  if (!lat || !lat.valid) return ["", "Límites laterales no válidos", "La Speedgoat retira la asistencia lateral."];
+  if (!lat.lat_enable) return ["", "Asistencia lateral apagada", `Va a ${fmt(lat.speed_used * KMH, 0)} km/h; se enciende arriba de 14 km/h.`];
+  const tol = 0.004;
+  if (a >= lat.limit_left - tol || a <= lat.limit_right + tol || env.lateral_limit_active)
+    return ["limita", "El Guardian está limitando el volante", `Giraste hasta el límite permitido a ${fmt(lat.speed_used * KMH, 0)} km/h (0.3 g lateral).`];
+  if (a >= lat.zone_left || a <= lat.zone_right)
+    return ["cerca", "Cerca del límite", "El volante está en la zona de aproximación; la asistencia empieza a endurecer."];
+  return ["libre", "Dentro de lo permitido", "El Guardian vigila, pero no está actuando."];
+}
+let nivelVolPrev = "", tAvisoVol = 0;
+const histVol = [];
+function pintarVolante(f, env, congelado) {
+  const rel = f.params?.relacion_direccion || 15, gmax = Math.max(f.params?.giro_max_rad || 0.52, 0.1);
+  const topeVol = gmax * rel * RAD;                         // grados de volante a tope
+  const d = f.direccion, can = f.volante_can;
+  const dirFresca = d && d.edad < 0.5 && d.angle !== null;
+  const canFresco = can && can.edad < 0.5 && can.grados !== null;
+  // angulo de rueda: el reporte de direccion; si no hay, el CAN convertido
+  const a = dirFresca ? d.angle : canFresco ? can.grados / RAD / rel : null;
+  const vol = a !== null ? a * rel * RAD : null;
+  // escala fija del arco
+  if (V.escala !== topeVol) {
+    V.escala = topeVol; V.marcas.innerHTML = "";
+    V.pista.setAttribute("d", arcoV(-VO.barrido, VO.barrido, VO.rEsc));
+    const paso = topeVol > 300 ? 90 : 45, nMax = Math.floor(topeVol / paso);
+    for (let k = -nMax; k <= nMax; k++) {
+      const g = k * paso, phi = -g / topeVol * VO.barrido;
+      const [x1, y1] = pv(phi, VO.rEsc + 9), [x2, y2] = pv(phi, VO.rEsc + 15), [tx, ty] = pv(phi, VO.rEsc - 19);
+      el("line", {x1, y1, x2, y2, stroke: css("--tenue"), "stroke-width": 1.5}, V.marcas);
+      if (k !== 0 && (k % 2 === 0 || Math.abs(k) === nMax)) {
+        const t = el("text", {x: tx, y: ty + 4, "text-anchor": "middle", fill: css("--tenue"), "font-size": 12, "font-family": css("--f-cond")}, V.marcas);
+        t.textContent = Math.abs(g) + "°";
+      }
+    }
+  }
+  const phiDe = g => -Math.max(-topeVol, Math.min(topeVol, g)) / topeVol * VO.barrido;
+  // limites
+  const lat = f.lat, hayLim = !!(lat && !congelado && env && env.active && lat.valid && lat.limit_left !== null);
+  if (hayLim) {
+    const L = lat.limit_left * rel * RAD, R = lat.limit_right * rel * RAD, zl = lat.zone_left * rel * RAD, zr = lat.zone_right * rel * RAD;
+    V.perm.setAttribute("d", arcoV(phiDe(zl), phiDe(zr), VO.rEsc));
+    V.zIzq.setAttribute("d", arcoV(phiDe(L), phiDe(zl), VO.rEsc));
+    V.zDer.setAttribute("d", arcoV(phiDe(zr), phiDe(R), VO.rEsc));
+    V.fIzq.setAttribute("d", arcoV(-VO.barrido, phiDe(L), VO.rEsc));
+    V.fDer.setAttribute("d", arcoV(phiDe(R), VO.barrido, VO.rEsc));
+    const op = lat.lat_enable ? 1 : .3;
+    [V.perm, V.zIzq, V.zDer, V.fuera].forEach(e => e.style.opacity = op);
+    $("vLim").firstChild.nodeValue = "±" + fmt(Math.min(L, -R), 0);
+  } else {
+    [V.perm, V.zIzq, V.zDer, V.fuera].forEach(e => e.style.opacity = 0);
+    $("vLim").firstChild.nodeValue = "--";
+  }
+  // aguja exterior, comandado y volante
+  const phi = vol !== null ? phiDe(vol) : 0;
+  const [px, py] = pv(phi, VO.rEsc + 22);
+  V.ptr.setAttribute("transform", `translate(${px.toFixed(1)} ${py.toFixed(1)}) rotate(${phi.toFixed(1)})`);
+  V.ptr.style.opacity = vol !== null ? 1 : 0;
+  const cmd = dirFresca && d.commanded !== null ? d.commanded * rel * RAD : null;
+  if (cmd !== null) {
+    const pc = phiDe(cmd), [c1x, c1y] = pv(pc, VO.rEsc - 9), [c2x, c2y] = pv(pc, VO.rEsc + 9);
+    V.cmd.setAttribute("x1", c1x); V.cmd.setAttribute("y1", c1y); V.cmd.setAttribute("x2", c2x); V.cmd.setAttribute("y2", c2y);
+    V.cmd.style.opacity = 1;
+  } else V.cmd.style.opacity = 0;
+  V.rueda.setAttribute("transform", `translate(${VO.cx} ${VO.cy}) rotate(${vol !== null ? (-vol).toFixed(1) : 0})`);
+  V.rueda.style.opacity = vol !== null ? 1 : .35;
+  V.num.textContent = vol !== null ? (Math.abs(vol) < 0.5 ? "0°" : Math.round(Math.abs(vol)) + "°") : "--";
+  V.lado.textContent = vol === null ? "" : Math.abs(vol) < 0.5 ? "al centro" : vol > 0 ? "izquierda" : "derecha";
+  // aviso
+  const [clase, titulo, detalle] = nivelVolante(f, env, congelado, a);
+  const av = $("avisoVol");
+  av.className = "aviso-vol " + clase; av.firstChild.nodeValue = titulo; $("avisoVolSub").textContent = detalle;
+  const color = clase === "limita" ? css("--limp") : clase === "cerca" ? css("--limita") : css("--linea");
+  V.aroLuz.setAttribute("stroke", color); V.aroLuz.setAttribute("stroke-width", clase === "limita" ? 7 : clase === "cerca" ? 5 : 3);
+  V.marca.setAttribute("fill", clase === "limita" ? css("--limp") : css("--limita"));
+  if (clase === "limita" && nivelVolPrev !== "limita" && Date.now() - tAvisoVol > 3000) {
+    tAvisoVol = Date.now();
+    registroLocal("aviso", `Volante en el límite: ${Math.round(Math.abs(vol))}° ${vol > 0 ? "a la izquierda" : "a la derecha"}, el Guardian limita la dirección`);
+  }
+  nivelVolPrev = clase;
+  // datos
+  const signo = x => x === null ? "--" : (x < -0.05 ? "−" : "") + fmt(Math.abs(x), Math.abs(x) < 100 ? 1 : 0);
+  $("vVol").firstChild.nodeValue = signo(vol);
+  $("vRueda").firstChild.nodeValue = signo(a !== null ? a * RAD : null);
+  $("vCan").firstChild.nodeValue = canFresco ? signo(can.grados) : "--";
+  $("vCanEt").textContent = "CAN " + (f.params?.topico_volante_can || "/spdg/steering_angle");
+  $("volSub").textContent = dirFresca ? `de ${f.params?.topico_direccion || "/vehicle/steering_report"}, relación ${rel.toFixed(1)}:1` + (d.valid ? "" : " (valid = false)")
+    : canFresco ? `de ${f.params?.topico_volante_can}, sin reporte de dirección` : "sin dato";
+  // historia corta
+  histVol.push({t: f.t, v: vol, c: cmd, L: hayLim ? lat.limit_left * rel * RAD : null, R: hayLim ? lat.limit_right * rel * RAD : null,
+    zl: hayLim ? lat.zone_left * rel * RAD : null, zr: hayLim ? lat.zone_right * rel * RAD : null, lim: clase === "limita"});
+  while (histVol.length && histVol[0].t < f.t - 35) histVol.shift();
+}
+const cvV = $("graficaVol"), ctxV = cvV.getContext("2d");
+function dibujarVolante() {
+  const dpr = window.devicePixelRatio || 1, W = cvV.clientWidth, H = cvV.clientHeight;
+  if (!W) return;
+  if (cvV.width !== W * dpr || cvV.height !== H * dpr) { cvV.width = W * dpr; cvV.height = H * dpr; }
+  const c = ctxV; c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, W, H);
+  const izq = 46, der = 6, arr = 6, alto = H - 24, ven = 30;
+  const tFin = histVol.at(-1)?.t ?? Date.now() / 1000, tIni = tFin - ven;
+  const datos = histVol.filter(p => p.t >= tIni);
+  let ymax = 90; datos.forEach(p => { ymax = Math.max(ymax, Math.abs(p.v || 0), Math.abs(p.c || 0)); });
+  ymax = Math.ceil(ymax * 1.1 / 90) * 90;
+  const X = t => izq + (W - izq - der) * (t - tIni) / ven, Y = v => arr + alto * (0.5 - v / (2 * ymax));
+  c.fillStyle = css("--panel-2"); c.fillRect(izq, arr, W - izq - der, alto);
+  // fuera del limite (rojo tenue), zona de aproximacion (ambar) y marca abajo cuando limito
+  for (let i = 0; i < datos.length - 1; i++) {
+    const p = datos[i], x1 = X(p.t), x2 = X(datos[i + 1].t) + .5;
+    if (p.L === null) continue;
+    const yL = Math.max(arr, Y(p.L)), yR = Math.min(arr + alto, Y(p.R));
+    c.fillStyle = "rgba(240,82,79,.16)";
+    c.fillRect(x1, arr, x2 - x1, yL - arr); c.fillRect(x1, yR, x2 - x1, arr + alto - yR);
+    c.fillStyle = "rgba(242,179,61,.22)";
+    c.fillRect(x1, yL, x2 - x1, Y(p.zl) - yL); c.fillRect(x1, Y(p.zr), x2 - x1, yR - Y(p.zr));
+    if (p.lim) { c.fillStyle = "rgba(240,82,79,.8)"; c.fillRect(x1, arr + alto - 4, x2 - x1, 4); }
+  }
+  c.font = "12px " + css("--f-cond"); c.fillStyle = css("--tenue"); c.strokeStyle = css("--linea"); c.lineWidth = 1;
+  for (const v of [-ymax, -ymax / 2, 0, ymax / 2, ymax]) {
+    const y = Math.round(Y(v)) + .5; c.beginPath(); c.moveTo(izq, y); c.lineTo(W - der, y); c.stroke();
+    c.fillText((v > 0 ? "izq " : v < 0 ? "der " : "") + Math.abs(v) + "°", 2, y + 4);
+  }
+  for (let t = Math.ceil(tIni / 5) * 5; t <= tFin; t += 5) c.fillText((t - tFin).toFixed(0) + " s", X(t) - 10, arr + alto + 15);
+  const serie = (k, color, ancho) => {
+    c.strokeStyle = color; c.lineWidth = ancho; c.beginPath(); let abierto = false;
+    for (const p of datos) {
+      if (p[k] === null) { abierto = false; continue; }
+      const x = X(p.t), y = Math.max(arr, Math.min(arr + alto, Y(p[k])));
+      if (!abierto) { c.moveTo(x, y); abierto = true; } else c.lineTo(x, y);
+    }
+    c.stroke();
+  };
+  serie("L", css("--nominal"), 1.5); serie("R", css("--nominal"), 1.5);
+  serie("c", css("--zona"), 1.5); serie("v", css("--tinta"), 2.2);
 }
 
 /* =====================================================================
@@ -787,7 +1004,7 @@ function dibujarHistoria() {
   }
   if (pausado) { ctx.fillStyle = css("--limita"); ctx.font = "600 14px " + css("--f-cond"); ctx.fillText("En pausa (tecla P para reanudar)", izq + 8, arr + 16); }
 }
-function cuadro() { dibujarHistoria(); requestAnimationFrame(cuadro); }
+function cuadro() { dibujarHistoria(); dibujarVolante(); requestAnimationFrame(cuadro); }
 
 setInterval(() => { $("reloj").textContent = new Date().toLocaleTimeString("es-MX", {hour12: false}); }, 500);
 
@@ -806,7 +1023,7 @@ class Simulador {
     this.enabled = false; this.falla = false; this.estado = 1; this.v = 0; this.capLimp = null; this.zonaEff = 8.34;
     this.counter = 0; this.latCnt = 0; this.alertas = []; this.alertaId = 0; this.ultAlerta = ""; this.tUltAlerta = 0;
     this.consola = []; this.lineaId = 0; this.recuperando = 0; this.resetPedido = false;
-    this.top = {env: [], lat: [], zona: [], isa: [], alert: 0, diag: []}; this.tAlerta = null;
+    this.top = {env: [], lat: [], zona: [], isa: [], alert: 0, diag: [], dir: [], can: []}; this.tAlerta = null; this.rueda = 0;
     this.linea("HMI en modo demostración.");
   }
   linea(t) { this.consola.push({id: ++this.lineaId, t: Date.now() / 1000, texto: t}); if (this.consola.length > 200) this.consola.shift(); }
@@ -856,6 +1073,9 @@ class Simulador {
     const isa = (Math.floor((this.t - 3) / 22) % 2 === 0) ? 30 : 20;
     for (let i = 0; i < 2; i++) this.marca("zona"); if (Math.random() < dt) this.marca("isa");
     let env = null, lat = null, diag = null, enabledOut = this.vivo ? this.enabled : null;
+    // el conductor gira el volante: curvas lentas y correcciones
+    const demandaConductor = 0.30 * Math.sin(this.t / 3.1) + 0.06 * Math.sin(this.t * 1.7);
+    let ruedaObjetivo = demandaConductor;
     if (this.vivo) {
       this.tArr += dt;
       if (this.tArr > 1.2) {
@@ -878,9 +1098,10 @@ class Simulador {
         this.v = Math.max(0, this.v + acel * dt);
         const v = this.v;
         const limite = v > 0.5 ? Math.min(GMAX, Math.atan(L * ALAT / (v * v))) : GMAX;
-        const demanda = 0.32 * Math.sin(this.t / 3.1) + 0.06 * Math.sin(this.t * 1.7);
+        const demanda = demandaConductor;
         const latLim = activo && Math.abs(demanda) > 0.8 * limite;
         const conformada = activo ? Math.max(-limite, Math.min(limite, demanda)) : demanda;
+        ruedaObjetivo = this.enabled && !this.falla && v >= 3.9 ? conformada : demanda;
         let razon = 0; if (!this.enabled) razon |= 8; if (this.falla) razon |= 4; if (this.estado === 3) razon |= 16;
         this.counter = (this.counter + 1) % 65536;
         env = {counter: this.counter, state: this.estado, active: activo, reason: razon, speed: v, speed_cap: activo ? cap : MAX,
@@ -900,22 +1121,26 @@ class Simulador {
         if (this.tAlerta && Date.now() / 1000 - this.tAlerta < 0.06) this.top.alert++;
       } else if (this.tArr < dt * 1.5) this.linea("[guardian_v3]: Guardian v3 [50 Hz] velocidad=" + this.cfg.speed_source + " direccion=" + this.cfg.steer_source + " enabled=false tope=8.34 m/s");
     }
+    this.rueda += (ruedaObjetivo - this.rueda) * Math.min(1, dt * 8);
+    for (let i = 0; i < 2; i++) { this.marca("dir"); this.marca("can"); }
     const t = this.topico.bind(this);
     return {
       t: Date.now() / 1000,
-      params: {freno_max_mps2: 1.0, giro_max_rad: 0.52, mandos: true, defaults: {speed_source: "bsm", steer_source: "steering_report", log_csv: "/tmp/guardian_log.csv"}},
+      direccion: {angle: this.rueda, commanded: ruedaObjetivo, valid: true, edad: 0.02},
+      volante_can: {grados: this.rueda * 15 * 180 / Math.PI + 1.5, edad: 0.02, tipo: "std_msgs/msg/Float64"},
+      params: {freno_max_mps2: 1.0, giro_max_rad: 0.52, relacion_direccion: 15, topico_direccion: "/vehicle/steering_report", topico_volante_can: "/spdg/steering_angle", mandos: true, defaults: {speed_source: "bsm", steer_source: "steering_report", log_csv: "/tmp/guardian_log.csv"}},
       env, lat, zona: {zone_id: zona > 7 ? 12 : 13, limit_mps: zona, valid: true}, isa_kmh: isa, enabled: enabledOut,
       falla_externa: this.falla, diag, alertas: this.alertas,
       topicos: [t("/guardian/envelope", "env", 50), t("/guardian/steering_limits", "lat", 50), t("/zone/speed_limit", "zona", 10),
         t("/guardian_isa/speed_limit_kmh", "isa", 1), {nombre: "/guardian/alert", hz: 0, edad: this.tAlerta ? Date.now() / 1000 - this.tAlerta : null, esperado_hz: 0, n: this.alertaId},
-        t("/diagnostics", "diag", 10)],
+        t("/diagnostics", "diag", 10), t("/vehicle/steering_report", "dir", 50), t("/spdg/steering_angle", "can", 50)],
       proceso: {vivo: this.vivo, pid: this.vivo ? 48213 : null, inicio: this.inicio, config: this.cfg, codigo_salida: this.codigo, consola: this.consola},
     };
   }
 }
 
 /* ---------- arranque ---------- */
-function arrancar() { construirDial(); construirAbanico(); requestAnimationFrame(cuadro); conectar(); }
+function arrancar() { construirDial(); construirAbanico(); construirVolante(); requestAnimationFrame(cuadro); conectar(); }
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(arrancar, arrancar); else arrancar();
 </script>
 </body>

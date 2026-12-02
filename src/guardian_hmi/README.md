@@ -11,6 +11,15 @@ HMI web para **ver y operar** el Guardian v3 (`guardian_supervisor_v3_node`) des
 - **Abanico de dirección**: ángulo de rueda permitido a la izquierda y a la derecha, zona de aproximación
   (80 %), dirección ya suavizada y la llanta girando. Muestra si la asistencia lateral está habilitada y si los
   límites son válidos.
+- **Volante** que gira con el ángulo medido, aunque el Guardian esté detenido. Lee `/vehicle/steering_report`
+  (ángulo de rueda) y lo pasa a grados de volante con `relacion_direccion` (15 por defecto: 7.8 rad de
+  volante / 0.52 de rueda; mídela en el carro). El arco de arriba son los límites del Guardian en grados de
+  volante: verde permitido, ámbar zona de aproximación, rojo fuera de límite. La marca azul es lo que la
+  Speedgoat dice que está siguiendo (`commanded_angle`). Cuando el volante llega al límite con la asistencia
+  lateral habilitada, el aviso se pone rojo (*El Guardian está limitando el volante*) y queda en Alertas.
+  También muestra `/spdg/steering_angle` del puente CAN si está publicado (el tipo, Float64 o Float32, se
+  detecta al aparecer; `escala_volante_can` lo convierte a grados de volante). Si no hay reporte de
+  dirección, el volante usa ese valor.
 - **Historia** de 30 s, 1 min o 3 min: velocidad, tope, zona, ISA y freno, con bandas de estado. Al pasar el
   cursor ves los valores de ese instante. La tecla P pausa.
 - **Alertas** de `/guardian/alert` y los mandos que diste, **causas activas** (máscara `reason`) y
