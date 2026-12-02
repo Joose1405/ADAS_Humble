@@ -1,0 +1,922 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guardian v3</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+:root{
+  --asfalto:#13202B; --panel:#1A2B38; --panel-2:#213544; --linea:#2C4252;
+  --tinta:#E6EEF2; --tenue:#8FA6B4; --apagado:#5C6E7A;
+  --nominal:#3CC7B0; --limita:#F2B33D; --limp:#F0524F; --isa:#D58BF0; --zona:#7FB2E5;
+  --letrero:#F7F7F2; --letrero-anillo:#D7262B; --letrero-tinta:#101418;
+  --estado:var(--apagado);
+  --f-cond:"Barlow Condensed","Bahnschrift SemiCondensed","Bahnschrift","Roboto Condensed","Arial Narrow",sans-serif;
+  --f-texto:"Barlow","Bahnschrift","Segoe UI","Roboto",sans-serif;
+  --r-grande:14px; --r-chico:8px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--asfalto);color:var(--tinta);font:15px/1.4 var(--f-texto);font-variant-numeric:tabular-nums;
+  min-height:100vh;display:flex;flex-direction:column}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--zona);outline-offset:2px}
+.oculto{display:none!important}
+
+/* ---------- franja de estado ---------- */
+.franja{display:flex;align-items:center;gap:18px;padding:10px 20px;border-bottom:3px solid var(--estado);
+  background:linear-gradient(90deg,color-mix(in srgb,var(--estado) 18%,var(--asfalto)) 0,var(--asfalto) 55%);transition:border-color .3s}
+.marca{font:600 22px/1 var(--f-cond);letter-spacing:.01em;white-space:nowrap}
+.marca small{font-weight:400;color:var(--tenue);font-size:15px;margin-left:6px}
+.pastilla{display:flex;align-items:center;gap:10px;padding:6px 14px 6px 10px;border-radius:999px;background:color-mix(in srgb,var(--estado) 22%,transparent);
+  border:1px solid color-mix(in srgb,var(--estado) 60%,transparent);font:600 19px/1 var(--f-cond)}
+.pastilla i{width:12px;height:12px;border-radius:50%;background:var(--estado);box-shadow:0 0 10px var(--estado)}
+.franja .meta{display:flex;gap:18px;margin-left:auto;color:var(--tenue);font-size:14px;align-items:center;flex-wrap:wrap;justify-content:flex-end}
+.meta b{color:var(--tinta);font-weight:500}
+.punto{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--apagado);margin-right:6px;vertical-align:1px}
+.punto.ok{background:var(--nominal)} .punto.mal{background:var(--limp)} .punto.medio{background:var(--limita)}
+.latido.ok{animation:latir 1s ease-in-out infinite}
+@keyframes latir{50%{opacity:.35}}
+.aviso-demo{background:#2B2140;color:#E3D2FF;padding:6px 20px;font-size:14px;border-bottom:1px solid #3d2f5a}
+
+/* ---------- distribucion ---------- */
+.tablero{flex:1;display:grid;grid-template-columns:310px minmax(0,1fr);gap:14px;padding:14px}
+.principal{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);grid-auto-rows:auto;gap:14px;align-content:start}
+.ancho{grid-column:1/-1}
+.panel{background:var(--panel);border:1px solid var(--linea);border-radius:var(--r-grande);padding:16px 18px;min-width:0}
+.panel h2{margin:0 0 10px;font:600 18px/1.2 var(--f-cond);color:var(--tinta)}
+.panel h2 span{font-weight:400;color:var(--tenue);font-size:15px;margin-left:6px}
+.fila3{display:grid;grid-template-columns:1.25fr .8fr 1.3fr;gap:14px}
+
+/* ---------- riel de mandos ---------- */
+.riel{display:flex;flex-direction:column;gap:14px}
+.grupo{display:flex;flex-direction:column;gap:10px}
+.campo{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--tenue)}
+.campo select,.campo input[type=text]{background:var(--panel-2);border:1px solid var(--linea);border-radius:var(--r-chico);padding:8px 10px;color:var(--tinta)}
+.campo select:disabled,.campo input:disabled{opacity:.55}
+.boton{border:0;border-radius:10px;padding:12px 14px;font:600 18px/1 var(--f-cond);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:filter .15s, transform .05s}
+.boton:hover:not(:disabled){filter:brightness(1.12)}
+.boton:active:not(:disabled){transform:translateY(1px)}
+.boton:disabled{cursor:not-allowed;opacity:.4}
+.b-iniciar{background:var(--nominal);color:#062621}
+.b-detener{background:var(--limp);color:#2a0707}
+.b-sec{background:var(--panel-2);border:1px solid var(--linea);color:var(--tinta)}
+.b-reset{background:var(--limita);color:#2b1d00}
+.proc{display:flex;gap:10px;align-items:flex-start;font-size:14px;color:var(--tenue);background:var(--panel-2);padding:10px 12px;border-radius:var(--r-chico)}
+.proc b{display:block;color:var(--tinta);font:600 17px/1.2 var(--f-cond)}
+.interruptor{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel-2);border:1px solid var(--linea);
+  border-radius:10px;padding:12px 14px;cursor:pointer;width:100%;text-align:left}
+.interruptor:disabled{opacity:.4;cursor:not-allowed}
+.interruptor .t{font:600 18px/1.1 var(--f-cond)} .interruptor .s{display:block;font:400 13px/1.3 var(--f-texto);color:var(--tenue);margin-top:3px}
+.palanca{flex:none;width:50px;height:28px;border-radius:999px;background:var(--apagado);position:relative;transition:background .2s}
+.palanca::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:left .2s}
+.interruptor[aria-checked=true] .palanca{background:var(--nominal)}
+.interruptor.peligro[aria-checked=true] .palanca{background:var(--limp)}
+.interruptor[aria-checked=true] .palanca::after{left:25px}
+.nota{font-size:13px;color:var(--tenue);margin:0}
+details.consola summary{cursor:pointer;font:600 16px/1.2 var(--f-cond);list-style:none;display:flex;justify-content:space-between}
+details.consola summary::-webkit-details-marker{display:none}
+details.consola summary::after{content:"Mostrar";font:400 13px var(--f-texto);color:var(--tenue)}
+details.consola[open] summary::after{content:"Ocultar"}
+.consola pre{margin:10px 0 0;max-height:220px;overflow:auto;background:#0d171f;border-radius:var(--r-chico);padding:10px;
+  font:12px/1.45 ui-monospace,Consolas,monospace;color:#b9cbd5;white-space:pre-wrap;word-break:break-word}
+
+/* ---------- velocimetro ---------- */
+.reloj{display:flex;flex-direction:column;align-items:center}
+.reloj svg{width:100%;max-width:470px;height:auto;display:block}
+.freno{width:100%;max-width:470px;margin-top:2px}
+.freno .cab{display:flex;justify-content:space-between;font-size:14px;color:var(--tenue)}
+.freno .cab b{color:var(--tinta);font-weight:600}
+.barra{height:12px;border-radius:6px;background:var(--panel-2);overflow:hidden;margin-top:5px}
+.barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--limita),var(--limp));transition:width .12s linear}
+.datos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;width:100%;max-width:470px;margin-top:12px}
+.dato{background:var(--panel-2);border-radius:var(--r-chico);padding:8px 10px}
+.dato span{display:block;font-size:13px;color:var(--tenue)}
+.dato b{font:600 22px/1.1 var(--f-cond)}
+.dato b small{font:400 13px var(--f-texto);color:var(--tenue);margin-left:3px}
+
+/* ---------- direccion ---------- */
+.direccion svg{width:100%;height:auto;display:block;max-width:460px;margin:0 auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.chip{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--panel-2);color:var(--tenue);border:1px solid var(--linea)}
+.chip.si{color:#062621;background:var(--nominal);border-color:transparent}
+.chip.aviso{color:#2b1d00;background:var(--limita);border-color:transparent}
+.chip.no{color:#fff;background:color-mix(in srgb,var(--limp) 70%,var(--panel));border-color:transparent}
+
+/* ---------- linea de tiempo ---------- */
+.cab-tiempo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
+.cab-tiempo h2{margin:0}
+.leyenda{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--tenue)}
+.leyenda i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:6px;vertical-align:3px}
+.segmentado{display:flex;margin-left:auto;background:var(--panel-2);border-radius:var(--r-chico);padding:3px;gap:2px}
+.segmentado button{background:none;border:0;padding:5px 10px;border-radius:6px;cursor:pointer;color:var(--tenue);font-size:14px}
+.segmentado button[aria-pressed=true]{background:var(--linea);color:var(--tinta)}
+.lienzo{position:relative;height:250px}
+.lienzo canvas{position:absolute;inset:0;width:100%;height:100%;cursor:crosshair}
+.globo{position:absolute;pointer-events:none;background:#0d171f;border:1px solid var(--linea);border-radius:var(--r-chico);padding:8px 10px;
+  font-size:13px;min-width:150px;box-shadow:0 6px 20px rgba(0,0,0,.35);transform:translate(12px,-50%)}
+.globo div{display:flex;justify-content:space-between;gap:14px} .globo div span{color:var(--tenue)}
+
+/* ---------- alertas, causas, topicos ---------- */
+.alertas{list-style:none;margin:0;padding:0;max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:6px}
+.alertas li{display:grid;grid-template-columns:62px 1fr;gap:10px;padding:7px 10px;border-radius:var(--r-chico);background:var(--panel-2);font-size:14px;border-left:3px solid var(--apagado)}
+.alertas li time{color:var(--tenue);font-size:13px}
+.alertas li.critica{border-left-color:var(--limp)} .alertas li.aviso{border-left-color:var(--limita)} .alertas li.mando{border-left-color:var(--zona)}
+.alertas li.nueva{animation:entra .5s ease-out}
+@keyframes entra{from{background:color-mix(in srgb,var(--limita) 35%,var(--panel-2))}}
+.vacio{color:var(--tenue);font-size:14px;margin:0}
+.causas{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.causas li{display:flex;align-items:center;gap:8px;color:var(--tenue)}
+.causas li.on{color:var(--tinta)}
+.causas li .punto{margin:0}
+.causas li.on .punto{background:var(--limita);box-shadow:0 0 8px var(--limita)}
+.causas li.on.grave .punto{background:var(--limp);box-shadow:0 0 8px var(--limp)}
+.topicos{width:100%;border-collapse:collapse;font-size:13px}
+.topicos td{padding:5px 0;border-bottom:1px solid var(--linea)}
+.topicos td:nth-child(2),.topicos td:nth-child(3){text-align:right;color:var(--tenue);white-space:nowrap;padding-left:10px}
+.topicos code{font:12px ui-monospace,Consolas,monospace;color:var(--tinta);word-break:break-all}
+
+/* ---------- avisos flotantes y dialogo ---------- */
+.tostadas{position:fixed;right:18px;bottom:18px;display:flex;flex-direction:column;gap:8px;z-index:20}
+.tostada{background:#0d171f;border:1px solid var(--linea);border-left:4px solid var(--nominal);padding:10px 14px;border-radius:10px;
+  box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:14px;max-width:340px;animation:sube .2s ease-out}
+.tostada.error{border-left-color:var(--limp)}
+@keyframes sube{from{transform:translateY(10px);opacity:0}}
+dialog{background:var(--panel);color:var(--tinta);border:1px solid var(--linea);border-radius:var(--r-grande);padding:20px 22px;max-width:420px}
+dialog::backdrop{background:rgba(5,10,14,.65)}
+dialog h3{margin:0 0 8px;font:600 22px/1.2 var(--f-cond)}
+dialog p{margin:0 0 18px;color:var(--tenue)}
+dialog .acciones{display:flex;gap:10px;justify-content:flex-end}
+
+/* destello unico al entrar a LIMP */
+body.destello::after{content:"";position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 0 6px var(--limp);animation:destello .7s ease-in-out 3}
+@keyframes destello{50%{box-shadow:inset 0 0 0 0 var(--limp)}}
+.sin-latido{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;
+  background:rgba(19,32,43,.82);border-radius:var(--r-grande);font:600 22px/1.25 var(--f-cond)}
+.sin-latido small{display:block;font:400 14px var(--f-texto);color:var(--tenue);margin-top:6px}
+.relativo{position:relative}
+
+@media (max-width:1180px){.tablero{grid-template-columns:1fr}.riel{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}}
+@media (max-width:860px){.principal{grid-template-columns:1fr}.fila3{grid-template-columns:1fr}.franja{flex-wrap:wrap}.franja .meta{margin-left:0;justify-content:flex-start}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="aviso-demo oculto" id="avisoDemo">Demostración con datos simulados: no hay conexión con ROS. Los mandos actúan sobre la simulación.</div>
+<header class="franja" id="franja">
+  <div class="marca">Guardian v3<small>supervisor de seguridad</small></div>
+  <div class="pastilla" role="status" aria-live="polite"><i></i><span id="estadoTxt">Sin Guardian</span></div>
+  <div class="meta">
+    <span><span class="punto latido" id="latidoPunto"></span>Envolvente <b id="latidoHz">sin latido</b></span>
+    <span><span class="punto" id="enlacePunto"></span><b id="enlaceTxt">Conectando</b></span>
+    <span><b id="reloj">--:--:--</b></span>
+  </div>
+</header>
+
+<main class="tablero">
+  <!-- ============ riel de mandos ============ -->
+  <aside class="riel" aria-label="Mandos">
+    <section class="panel grupo" aria-labelledby="hModelo">
+      <h2 id="hModelo">Nodo Guardian</h2>
+      <div class="proc"><span class="punto" id="procPunto" style="margin-top:6px"></span><div><b id="procTxt">Detenido</b><span id="procSub">Elige las fuentes y arráncalo.</span></div></div>
+      <label class="campo">Fuente de velocidad
+        <select id="selVel"><option value="bsm">BSM corregida (/v2v/bsm)</option><option value="can">CAN con mapa (/spdg/vehicle_speed)</option></select>
+      </label>
+      <label class="campo">Fuente de dirección
+        <select id="selDir"><option value="steering_report">Reporte de dirección (ángulo de rueda)</option><option value="yaw_rate">Guiñada (/spdg/yaw_rate)</option></select>
+      </label>
+      <label class="campo">Registro CSV (vacío = sin registro)
+        <input type="text" id="txtCsv" value="/tmp/guardian_log.csv" spellcheck="false">
+      </label>
+      <button class="boton b-iniciar" id="bIniciar">Iniciar Guardian</button>
+      <button class="boton b-detener oculto" id="bDetener">Detener Guardian</button>
+      <p class="nota oculto" id="notaExterno">Hay un Guardian corriendo fuera de la HMI. Detén ese proceso antes de iniciar otro aquí.</p>
+    </section>
+
+    <section class="panel grupo" aria-labelledby="hOper">
+      <h2 id="hOper">Operación</h2>
+      <button class="interruptor" id="swEnable" role="switch" aria-checked="false">
+        <span><span class="t">Límites activos</span><span class="s" id="swEnableSub">Publica en /guardian/enable</span></span><span class="palanca"></span>
+      </button>
+      <button class="boton b-reset" id="bReset" disabled>Reiniciar modo limitado</button>
+      <p class="nota" id="notaReset">Disponible solo en modo limitado.</p>
+      <button class="interruptor peligro" id="swFalla" role="switch" aria-checked="false">
+        <span><span class="t">Falla de prueba</span><span class="s">Envía /guardian/external_fault y lleva el Guardian a modo limitado</span></span><span class="palanca"></span>
+      </button>
+      <p class="nota oculto" id="notaMandos">Mandos desactivados: lanza la HMI con permitir_mandos:=true.</p>
+    </section>
+
+    <section class="panel">
+      <details class="consola" id="consola">
+        <summary>Consola del nodo</summary>
+        <pre id="consolaTxt">Sin salida todavía.</pre>
+      </details>
+    </section>
+  </aside>
+
+  <!-- ============ tablero principal ============ -->
+  <div class="principal">
+    <section class="panel reloj relativo" aria-labelledby="hVel">
+      <h2 id="hVel" style="align-self:flex-start">Velocidad y tope<span id="velSub"></span></h2>
+      <svg id="dial" viewBox="0 0 440 345" role="img" aria-label="Velocímetro"></svg>
+      <div class="freno">
+        <div class="cab"><span>Petición de freno</span><b id="frenoTxt">0.00 m/s²</b></div>
+        <div class="barra"><i id="frenoBarra"></i></div>
+      </div>
+      <div class="datos">
+        <div class="dato"><span>Tope efectivo</span><b id="dTope">--<small>km/h</small></b></div>
+        <div class="dato"><span>Límite de zona</span><b id="dZona">--<small>km/h</small></b></div>
+        <div class="dato"><span>Límite ISA</span><b id="dIsa">--<small>km/h</small></b></div>
+      </div>
+      <div class="sin-latido oculto" id="velVelo"><div><span id="veloTxt">Sin envolvente</span><small id="veloSub">Inicia el Guardian desde el panel de la izquierda.</small></div></div>
+    </section>
+
+    <section class="panel direccion" aria-labelledby="hDir">
+      <h2 id="hDir">Dirección permitida<span>ángulo de rueda</span></h2>
+      <svg id="abanico" viewBox="0 0 360 250" role="img" aria-label="Límites de dirección"></svg>
+      <div class="datos" style="max-width:none">
+        <div class="dato"><span>Izquierda</span><b id="dIzq">--<small>°</small></b></div>
+        <div class="dato"><span>Dirección</span><b id="dGiro">--<small>°</small></b></div>
+        <div class="dato"><span>Derecha</span><b id="dDer">--<small>°</small></b></div>
+        <div class="dato"><span>Ritmo máximo</span><b id="dRitmo">--<small>°/s</small></b></div>
+        <div class="dato"><span>Velocidad usada</span><b id="dVlat">--<small>km/h</small></b></div>
+        <div class="dato"><span>Latido lateral</span><b id="dLatCnt">--</b></div>
+      </div>
+      <div class="chips" id="chipsLat"></div>
+    </section>
+
+    <section class="panel ancho" aria-labelledby="hTiempo">
+      <div class="cab-tiempo">
+        <h2 id="hTiempo">Historia</h2>
+        <div class="leyenda">
+          <span><i style="background:var(--tinta)"></i>Velocidad</span>
+          <span><i style="background:var(--nominal)"></i>Tope</span>
+          <span><i style="background:var(--zona)"></i>Zona</span>
+          <span><i style="background:var(--isa)"></i>ISA</span>
+          <span><i style="background:var(--limita)"></i>Freno</span>
+        </div>
+        <div class="segmentado" role="group" aria-label="Ventana de tiempo">
+          <button data-v="30" aria-pressed="true">30 s</button><button data-v="60" aria-pressed="false">1 min</button><button data-v="180" aria-pressed="false">3 min</button>
+        </div>
+        <button class="boton b-sec" id="bPausa" style="padding:7px 12px;font-size:15px">Pausar</button>
+      </div>
+      <div class="lienzo" id="lienzo"><canvas id="grafica"></canvas><div class="globo oculto" id="globo"></div></div>
+    </section>
+
+    <div class="fila3 ancho">
+      <section class="panel" aria-labelledby="hAlertas">
+        <h2 id="hAlertas">Alertas y mandos</h2>
+        <ul class="alertas" id="alertas"></ul>
+        <p class="vacio" id="alertasVacio">Sin alertas. Las del Guardian llegan aquí, máximo una por segundo.</p>
+      </section>
+      <section class="panel" aria-labelledby="hCausas">
+        <h2 id="hCausas">Causas activas</h2>
+        <ul class="causas" id="causas"></ul>
+      </section>
+      <section class="panel" aria-labelledby="hTopicos">
+        <h2 id="hTopicos">Tópicos</h2>
+        <table class="topicos" id="topicos"></table>
+      </section>
+    </div>
+  </div>
+</main>
+
+<div class="tostadas" id="tostadas" aria-live="polite"></div>
+<dialog id="dialogo">
+  <h3 id="dTitulo"></h3><p id="dTexto"></p>
+  <div class="acciones"><button class="boton b-sec" value="no" id="dNo">Cancelar</button><button class="boton b-detener" value="si" id="dSi">Confirmar</button></div>
+</dialog>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const KMH = 3.6, RAD = 180 / Math.PI;
+const ESTADOS = {
+  0: {txt: "Desactivado", color: "--apagado"},
+  1: {txt: "Esperando velocidad", color: "--limita"},
+  2: {txt: "Nominal", color: "--nominal"},
+  3: {txt: "Modo limitado", color: "--limp"},
+};
+const CAUSAS = [
+  [1, "Sin velocidad válida", true],
+  [2, "Sin dirección válida", false],
+  [4, "Falla externa", true],
+  [8, "Guardian desactivado", false],
+  [16, "Modo limitado, espera reinicio", true],
+  [32, "Límite de zona sin dato", false],
+];
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const fmt = (x, d = 1) => (x === null || x === undefined || !isFinite(x)) ? "--" : x.toFixed(d);
+
+/* =====================================================================
+   Fuente de datos: SSE del nodo, o simulacion si no hay servidor
+   ===================================================================== */
+const params = new URLSearchParams(location.search);
+const modoDemo = location.protocol === "file:" || params.has("demo");
+let ultimo = null, sim = null;
+
+function conectar() {
+  if (modoDemo) { iniciarDemo(); return; }
+  const es = new EventSource("eventos");
+  es.onopen = () => enlace("ok", "HMI conectada");
+  es.onmessage = ev => { try { recibir(JSON.parse(ev.data)); } catch (e) { console.error(e); } };
+  es.onerror = () => enlace("mal", "Sin conexión con la HMI, reintentando");
+}
+function enlace(clase, txt) { $("enlacePunto").className = "punto " + clase; $("enlaceTxt").textContent = txt; }
+
+async function mando(cuerpo) {
+  if (modoDemo) return sim.mando(cuerpo);
+  try {
+    const r = await fetch("mando", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(cuerpo)});
+    return await r.json();
+  } catch (e) { return {ok: false, mensaje: "No llegó el mando: " + e.message}; }
+}
+
+/* =====================================================================
+   Estado derivado
+   ===================================================================== */
+let counterPrev = null, counterT = 0, counterHz = 0, counterHist = [];
+let estadoPrev = null, alertasVistas = new Set(), consolaVista = 0;
+let escala = 50;
+
+function recibir(f) {
+  ultimo = f;
+  const env = f.env, ahora = performance.now();
+  const tEnv = (f.topicos || []).find(t => t.nombre === "/guardian/envelope");
+  const envFresca = env && tEnv && tEnv.edad !== null && tEnv.edad < 0.5;
+  // latido: el contador debe subir
+  if (env && env.counter !== counterPrev) {
+    counterHist.push(ahora); counterPrev = env.counter; counterT = ahora;
+    while (counterHist.length > 30) counterHist.shift();
+  }
+  const congelado = !envFresca || ahora - counterT > 300;
+  counterHz = (!congelado && counterHist.length > 2) ? (counterHist.length - 1) / ((counterHist.at(-1) - counterHist[0]) / 1000) : 0;
+  const latido = $("latidoPunto");
+  latido.className = "punto latido " + (congelado ? (env ? "mal" : "") : "ok");
+  $("latidoHz").textContent = congelado ? (env ? "congelada" : "sin latido") : Math.round(tEnv.hz || counterHz) + " Hz";
+
+  pintarEstado(f, env, congelado);
+  pintarDial(f, env, congelado);
+  pintarDireccion(f, env, congelado);
+  pintarMandos(f, env, congelado);
+  pintarCausas(env, congelado);
+  pintarTopicos(f.topicos || []);
+  pintarAlertas(f.alertas || []);
+  pintarConsola(f.proceso);
+  historia(f, env, congelado);
+}
+
+function pintarEstado(f, env, congelado) {
+  let txt = "Sin Guardian", color = "--apagado";
+  if (env && !congelado) {
+    const e = ESTADOS[env.state] || {txt: "Estado " + env.state, color: "--apagado"};
+    txt = e.txt; color = e.color;
+    if (env.state === 2 && env.speed_limit_active) { txt = "Limitando velocidad"; color = "--limita"; }
+    else if (env.state === 2 && env.lateral_limit_active) { txt = "Limitando dirección"; color = "--limita"; }
+  } else if (env) { txt = "Envolvente congelada"; color = "--limp"; }
+  else if (f.proceso && f.proceso.vivo) { txt = "Arrancando"; color = "--limita"; }
+  document.documentElement.style.setProperty("--estado", css(color));
+  $("estadoTxt").textContent = txt;
+  const st = env && !congelado ? env.state : null;
+  if (st === 3 && estadoPrev !== 3 && estadoPrev !== null) {
+    document.body.classList.remove("destello"); void document.body.offsetWidth; document.body.classList.add("destello");
+    setTimeout(() => document.body.classList.remove("destello"), 2200);
+  }
+  estadoPrev = st;
+}
+
+/* =====================================================================
+   Velocimetro: el letrero de limite viaja sobre el arco hasta el tope
+   ===================================================================== */
+const DIAL = {cx: 220, cy: 218, r: 160, a0: 135, barrido: 270};
+const NS = "http://www.w3.org/2000/svg";
+function el(tag, attrs, padre) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (padre) padre.appendChild(e); return e; }
+function ang(v) { return DIAL.a0 + DIAL.barrido * Math.max(0, Math.min(1, v / escala)); }
+function pt(a, r) { const t = a * Math.PI / 180; return [DIAL.cx + r * Math.cos(t), DIAL.cy + r * Math.sin(t)]; }
+function arco(a1, a2, r) {
+  if (a2 - a1 < 0.05) a2 = a1 + 0.05;
+  const [x1, y1] = pt(a1, r), [x2, y2] = pt(a2, r);
+  return `M${x1.toFixed(2)} ${y1.toFixed(2)} A${r} ${r} 0 ${a2 - a1 > 180 ? 1 : 0} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
+}
+const D = {};
+function construirDial() {
+  const s = $("dial"); s.innerHTML = "";
+  D.pista = el("path", {fill: "none", stroke: css("--panel-2"), "stroke-width": 22, "stroke-linecap": "round"}, s);
+  D.banda = el("path", {fill: "none", stroke: css("--limita"), "stroke-width": 6, opacity: .9}, s);
+  D.sobre = el("path", {fill: "none", stroke: css("--limp"), "stroke-width": 6, opacity: .9}, s);
+  D.vel = el("path", {fill: "none", stroke: css("--nominal"), "stroke-width": 22, "stroke-linecap": "round"}, s);
+  D.marcas = el("g", {}, s);
+  D.zona = el("path", {fill: "none", stroke: css("--zona"), "stroke-width": 3, "stroke-dasharray": "3 4"}, s);
+  D.isa = el("g", {}, s);
+  el("circle", {r: 5, fill: css("--isa")}, D.isa);
+  D.num = el("text", {x: DIAL.cx, y: DIAL.cy + 18, "text-anchor": "middle", fill: css("--tinta"), "font-family": css("--f-cond"), "font-weight": 600, "font-size": 104}, s);
+  D.uni = el("text", {x: DIAL.cx, y: DIAL.cy + 48, "text-anchor": "middle", fill: css("--tenue"), "font-family": css("--f-texto"), "font-size": 17}, s);
+  D.uni.textContent = "km/h";
+  D.sub = el("text", {x: DIAL.cx, y: DIAL.cy + 118, "text-anchor": "middle", fill: css("--limita"), "font-family": css("--f-cond"), "font-weight": 600, "font-size": 20}, s);
+  // letrero de limite (blanco, anillo rojo, numero negro)
+  D.letrero = el("g", {style: "transition:transform .35s ease-out"}, s);
+  el("circle", {r: 36, fill: css("--letrero"), stroke: css("--letrero-anillo"), "stroke-width": 8}, D.letrero);
+  D.letreroNum = el("text", {y: 11, "text-anchor": "middle", fill: css("--letrero-tinta"), "font-family": css("--f-cond"), "font-weight": 700, "font-size": 32}, D.letrero);
+  escalaDibujada = null;
+}
+let escalaDibujada = null;
+function dibujarMarcas() {
+  if (escalaDibujada === escala) return;
+  escalaDibujada = escala; D.marcas.innerHTML = "";
+  D.pista.setAttribute("d", arco(DIAL.a0, DIAL.a0 + DIAL.barrido, DIAL.r));
+  const paso = escala > 100 ? 20 : 10;
+  for (let v = 0; v <= escala + 0.1; v += paso / 2) {
+    const mayor = Math.abs(v % paso) < 0.01, a = ang(v);
+    const [x1, y1] = pt(a, DIAL.r - 18), [x2, y2] = pt(a, DIAL.r - (mayor ? 30 : 24));
+    el("line", {x1, y1, x2, y2, stroke: css("--tenue"), "stroke-width": mayor ? 2 : 1, opacity: mayor ? .9 : .5}, D.marcas);
+    if (mayor) {
+      const [tx, ty] = pt(a, DIAL.r - 46);
+      const t = el("text", {x: tx, y: ty + 6, "text-anchor": "middle", fill: css("--tenue"), "font-family": css("--f-cond"), "font-size": 17}, D.marcas);
+      t.textContent = v;
+    }
+  }
+}
+function pintarDial(f, env, congelado) {
+  const hay = env && !congelado;
+  $("velVelo").classList.toggle("oculto", !!hay);
+  if (!hay) {
+    $("veloTxt").textContent = env ? "Envolvente congelada" : "Sin envolvente";
+    $("veloSub").textContent = env ? "El contador dejó de subir. Revisa la consola del nodo." :
+      (f.proceso && f.proceso.vivo ? "El nodo está arrancando." : "Inicia el Guardian desde el panel de la izquierda.");
+  }
+  const v = hay ? (env.speed || 0) * KMH : 0;
+  const cap = hay && env.speed_cap !== null ? env.speed_cap * KMH : null;
+  const zona = f.zona && f.zona.valid && f.zona.limit_mps ? f.zona.limit_mps * KMH : null;
+  const isa = f.isa_kmh;
+  const necesario = Math.max(v, cap || 0, zona || 0, isa || 0) * 1.35;
+  if (necesario > escala) escala = Math.ceil(necesario / 10) * 10;
+  dibujarMarcas();
+  const activo = hay && env.active;
+  const inicio = cap !== null ? 0.9 * cap : null;
+  let color = css("--nominal");
+  if (!activo) color = css("--apagado");
+  else if (cap !== null && v > cap + 0.3) color = css("--limp");
+  else if (inicio !== null && v >= inicio) color = css("--limita");
+  D.vel.setAttribute("stroke", color);
+  D.vel.setAttribute("d", arco(DIAL.a0, ang(v), DIAL.r));
+  D.vel.style.opacity = hay ? 1 : 0;
+  // banda de inicio de freno (90 % -> 100 % del tope) y zona por encima del tope
+  if (activo && cap !== null) {
+    D.banda.setAttribute("d", arco(ang(inicio), ang(cap), DIAL.r + 17));
+    D.sobre.setAttribute("d", arco(ang(cap), DIAL.a0 + DIAL.barrido, DIAL.r + 17));
+    D.banda.style.opacity = .9; D.sobre.style.opacity = .55;
+    const [lx, ly] = pt(ang(cap), DIAL.r);
+    D.letrero.setAttribute("transform", `translate(${lx.toFixed(1)} ${ly.toFixed(1)})`);
+    D.letrero.style.opacity = 1;
+    D.letreroNum.textContent = Math.round(cap);
+  } else { D.banda.style.opacity = 0; D.sobre.style.opacity = 0; D.letrero.style.opacity = 0; }
+  if (zona !== null) { D.zona.setAttribute("d", arco(ang(zona) - 2.5, ang(zona) + 2.5, DIAL.r - 15)); D.zona.style.opacity = 1; }
+  else D.zona.style.opacity = 0;
+  if (isa !== null && isa !== undefined) { const [ix, iy] = pt(ang(isa), DIAL.r - 15); D.isa.setAttribute("transform", `translate(${ix} ${iy})`); D.isa.style.opacity = 1; }
+  else D.isa.style.opacity = 0;
+  D.num.textContent = hay ? Math.round(v) : "--";
+  D.sub.textContent = hay && env.speed_limit_active ? "Frenando hacia el tope" : (hay && !env.active ? "Sin límites aplicados" : "");
+  D.sub.setAttribute("fill", hay && !env.active ? css("--tenue") : css("--limita"));
+  const fmax = Math.max(f.params?.freno_max_mps2 || 1, Math.abs(env?.brake_request || 0));
+  const b = hay ? Math.abs(env.brake_request || 0) : 0;
+  $("frenoTxt").textContent = (hay ? (b > 0.004 ? "−" : "") + b.toFixed(2) : "--") + " m/s²";
+  $("frenoBarra").style.width = (100 * b / fmax).toFixed(1) + "%";
+  $("dTope").firstChild.nodeValue = cap !== null ? Math.round(cap) : "--";
+  $("dZona").firstChild.nodeValue = f.zona ? (f.zona.valid && f.zona.limit_mps ? Math.round(f.zona.limit_mps * KMH) : "sin dato") : "--";
+  $("dIsa").firstChild.nodeValue = isa !== null && isa !== undefined ? Math.round(isa) : "--";
+  $("velSub").textContent = cap !== null && activo ? `el freno empieza en ${Math.round(inicio)} km/h` : "";
+}
+
+/* =====================================================================
+   Abanico de direccion (vista superior, + izquierda)
+   ===================================================================== */
+const AB = {cx: 180, cy: 205, r: 165, maxVis: 80};
+const A = {};
+function construirAbanico() {
+  const s = $("abanico"); s.innerHTML = "";
+  A.fondo = el("path", {fill: css("--panel-2")}, s);
+  A.permitido = el("path", {fill: css("--nominal"), opacity: .28}, s);
+  A.zIzq = el("path", {fill: css("--limita"), opacity: .45}, s);
+  A.zDer = el("path", {fill: css("--limita"), opacity: .45}, s);
+  A.lIzq = el("line", {stroke: css("--nominal"), "stroke-width": 3}, s);
+  A.lDer = el("line", {stroke: css("--nominal"), "stroke-width": 3}, s);
+  A.marcas = el("g", {}, s);
+  A.aguja = el("line", {stroke: css("--tinta"), "stroke-width": 4, "stroke-linecap": "round"}, s);
+  A.llanta = el("g", {}, s);
+  el("rect", {x: -13, y: -30, width: 26, height: 60, rx: 7, fill: "#0d171f", stroke: css("--tinta"), "stroke-width": 2}, A.llanta);
+  for (let i = -20; i <= 20; i += 10) el("line", {x1: -9, x2: 9, y1: i, y2: i, stroke: css("--tenue"), "stroke-width": 1.5}, A.llanta);
+  A.marcasEscala = null;
+}
+function vis(rad, gmax) { return -rad * RAD * (AB.maxVis / (gmax * RAD)); }   // + izquierda -> angulo visual negativo
+function pa(phi, r) { const t = phi * Math.PI / 180; return [AB.cx + r * Math.sin(t), AB.cy - r * Math.cos(t)]; }
+function cuña(p1, p2, r) {
+  if (p2 < p1) [p1, p2] = [p2, p1];
+  const [x1, y1] = pa(p1, r), [x2, y2] = pa(p2, r);
+  return `M${AB.cx} ${AB.cy} L${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${p2 - p1 > 180 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)} Z`;
+}
+function linea(l, phi) { const [x, y] = pa(phi, AB.r); l.setAttribute("x1", AB.cx); l.setAttribute("y1", AB.cy); l.setAttribute("x2", x); l.setAttribute("y2", y); }
+function pintarDireccion(f, env, congelado) {
+  const gmax = Math.max(f.params?.giro_max_rad || 0.52, 0.1);
+  if (A.marcasEscala !== gmax) {
+    A.marcasEscala = gmax; A.marcas.innerHTML = "";
+    A.fondo.setAttribute("d", cuña(-AB.maxVis, AB.maxVis, AB.r));
+    const gdeg = gmax * RAD;
+    for (let d = -Math.floor(gdeg / 10) * 10; d <= gdeg; d += 10) {
+      const phi = vis(d / RAD, gmax), [x1, y1] = pa(phi, AB.r + 2), [x2, y2] = pa(phi, AB.r + 10), [tx, ty] = pa(phi, AB.r + 22);
+      el("line", {x1, y1, x2, y2, stroke: css("--tenue"), "stroke-width": 1.5}, A.marcas);
+      const t = el("text", {x: tx, y: ty + 5, "text-anchor": "middle", fill: css("--tenue"), "font-size": 13, "font-family": css("--f-cond")}, A.marcas);
+      t.textContent = Math.abs(d) + "°";
+    }
+  }
+  const lat = f.lat, hay = lat && !congelado;
+  const L = hay && lat.limit_left !== null ? lat.limit_left : (env && env.steer_limit) || gmax;
+  const R = hay && lat.limit_right !== null ? lat.limit_right : -L;
+  const zl = hay && lat.zone_left !== null ? lat.zone_left : 0.8 * L;
+  const zr = hay && lat.zone_right !== null ? lat.zone_right : 0.8 * R;
+  const ok = hay && lat.valid;
+  const pL = vis(Math.min(L, gmax), gmax), pR = vis(Math.max(R, -gmax), gmax);
+  A.permitido.setAttribute("d", cuña(pL, pR, AB.r));
+  A.zIzq.setAttribute("d", cuña(vis(zl, gmax), pL, AB.r));
+  A.zDer.setAttribute("d", cuña(vis(zr, gmax), pR, AB.r));
+  linea(A.lIzq, pL); linea(A.lDer, pR);
+  [A.permitido, A.zIzq, A.zDer, A.lIzq, A.lDer].forEach(e => e.style.opacity = ok ? "" : .18);
+  const giro = env && !congelado ? env.steer_shaped : null;
+  const pG = giro !== null && giro !== undefined ? vis(Math.max(-gmax, Math.min(gmax, giro)), gmax) : 0;
+  linea(A.aguja, pG); A.aguja.style.opacity = giro !== null && giro !== undefined ? 1 : .2;
+  A.aguja.setAttribute("stroke", env && env.lateral_limit_active ? css("--limita") : css("--tinta"));
+  A.llanta.setAttribute("transform", `translate(${AB.cx} ${AB.cy}) rotate(${pG.toFixed(1)})`);
+  $("dIzq").firstChild.nodeValue = hay ? fmt(L * RAD) : "--";
+  $("dDer").firstChild.nodeValue = hay ? fmt(Math.abs(R) * RAD) : "--";
+  $("dGiro").firstChild.nodeValue = giro !== null && giro !== undefined ? (giro >= 0 ? "" : "−") + fmt(Math.abs(giro) * RAD) : "--";
+  $("dRitmo").firstChild.nodeValue = env && !congelado ? fmt(env.steer_rate_limit * RAD, 0) : "--";
+  $("dVlat").firstChild.nodeValue = hay ? fmt(lat.speed_used * KMH, 0) : "--";
+  $("dLatCnt").textContent = hay ? lat.counter : "--";
+  const chips = [];
+  if (!lat) chips.push(["no", "Sin límites laterales"]);
+  else if (congelado) chips.push(["no", "Límites laterales vencidos"]);
+  else {
+    chips.push(lat.lat_enable ? ["si", "Asistencia habilitada"] : ["", "Asistencia apagada"]);
+    chips.push(lat.valid ? ["si", "Límites válidos"] : ["no", "Límites no válidos"]);
+    if (env && env.lateral_limit_active) chips.push(["aviso", "Dirección limitada (0.3 g)"]);
+  }
+  $("chipsLat").innerHTML = chips.map(([c, t]) => `<span class="chip ${c}">${t}</span>`).join("");
+}
+
+/* =====================================================================
+   Mandos
+   ===================================================================== */
+let ocupado = false;
+function pintarMandos(f, env, congelado) {
+  const p = f.proceso || {vivo: false};
+  const mandos = !!f.params?.mandos;
+  const externo = !p.vivo && env && !congelado;
+  $("notaMandos").classList.toggle("oculto", mandos);
+  $("bIniciar").classList.toggle("oculto", p.vivo);
+  $("bDetener").classList.toggle("oculto", !p.vivo);
+  $("bIniciar").disabled = !mandos || ocupado || externo;
+  $("bDetener").disabled = !mandos || ocupado;
+  ["selVel", "selDir", "txtCsv"].forEach(id => $(id).disabled = p.vivo || !mandos);
+  $("notaExterno").classList.toggle("oculto", !externo);
+  let txt = "Detenido", sub = "Elige las fuentes y arráncalo.", punto = "";
+  if (p.vivo) {
+    const min = Math.floor((Date.now() / 1000 - p.inicio) / 60);
+    txt = env && !congelado ? "Corriendo" : "Arrancando";
+    sub = `pid ${p.pid}, ${min < 1 ? "menos de un minuto" : min + " min"}, velocidad ${p.config?.speed_source}, dirección ${p.config?.steer_source}`;
+    punto = env && !congelado ? "ok" : "medio";
+  } else if (externo) { txt = "Corriendo fuera de la HMI"; sub = "Se ve su envolvente, pero no lo controla este panel."; punto = "ok"; }
+  else if (p.codigo_salida !== null && p.codigo_salida !== undefined && p.codigo_salida !== 0) {
+    txt = `Terminó con código ${p.codigo_salida}`; sub = "Revisa la consola del nodo."; punto = "mal";
+  }
+  $("procTxt").textContent = txt; $("procSub").textContent = sub; $("procPunto").className = "punto " + punto;
+  if (!camposIniciados && f.params?.defaults) {
+    const d = f.params.defaults; $("selVel").value = d.speed_source; $("selDir").value = d.steer_source; $("txtCsv").value = d.log_csv;
+    camposIniciados = true;
+  }
+  const vivo = env && !congelado;
+  const enabled = f.enabled !== null && f.enabled !== undefined ? f.enabled : (vivo ? env.state !== 0 : false);
+  const sw = $("swEnable");
+  sw.setAttribute("aria-checked", enabled); sw.disabled = !mandos || ocupado || !vivo;
+  $("swEnableSub").textContent = !vivo ? "Disponible con el Guardian corriendo" : enabled ? "El Guardian limita velocidad y dirección" : "Envolvente neutra: no limita nada";
+  const limp = vivo && env.state === 3;
+  $("bReset").disabled = !mandos || ocupado || !limp;
+  $("notaReset").textContent = limp ? (f.falla_externa ? "Quita primero la falla de prueba o el Guardian volverá a modo limitado." : "Pide volver a nominal; el Guardian espera 1 s de entradas sanas.") : "Disponible solo en modo limitado.";
+  const sf = $("swFalla");
+  sf.setAttribute("aria-checked", !!f.falla_externa); sf.disabled = !mandos || ocupado || !vivo;
+}
+let camposIniciados = false;
+
+function confirmar(titulo, texto, si) {
+  return new Promise(res => {
+    const d = $("dialogo"); $("dTitulo").textContent = titulo; $("dTexto").textContent = texto; $("dSi").textContent = si;
+    const fin = v => { d.close(); $("dSi").onclick = $("dNo").onclick = null; res(v); };
+    $("dSi").onclick = () => fin(true); $("dNo").onclick = () => fin(false); d.oncancel = () => fin(false);
+    d.showModal(); $("dNo").focus();
+  });
+}
+async function enviar(cuerpo, etiqueta) {
+  ocupado = true; if (ultimo) recibir(ultimo);
+  const r = await mando(cuerpo);
+  ocupado = false; if (ultimo) recibir(ultimo);
+  tostada(r.mensaje || etiqueta, !r.ok);
+  registroLocal(r.ok ? "mando" : "critica", (r.ok ? "" : "Falló: ") + (r.mensaje || etiqueta));
+}
+$("bIniciar").onclick = () => enviar({accion: "iniciar", speed_source: $("selVel").value, steer_source: $("selDir").value, log_csv: $("txtCsv").value.trim()}, "Iniciar");
+$("bDetener").onclick = async () => {
+  if (await confirmar("¿Detener el Guardian?", "El nodo deja de publicar la envolvente y los límites de dirección. La Speedgoat verá el contador congelado y retirará la asistencia.", "Detener"))
+    enviar({accion: "detener"}, "Detener");
+};
+$("swEnable").onclick = async () => {
+  const activar = $("swEnable").getAttribute("aria-checked") !== "true";
+  if (!activar && !await confirmar("¿Desactivar los límites?", "Con enabled=false la envolvente queda neutra: el Guardian no limita velocidad ni dirección.", "Desactivar")) return;
+  enviar({accion: "enable", valor: activar}, activar ? "Activar" : "Desactivar");
+};
+$("bReset").onclick = () => enviar({accion: "reset"}, "Reiniciar");
+$("swFalla").onclick = async () => {
+  const activar = $("swFalla").getAttribute("aria-checked") !== "true";
+  if (activar && !await confirmar("¿Inyectar una falla de prueba?", "El Guardian entra a modo limitado: el tope baja hasta el piso y necesita reinicio. Úsalo solo en pruebas.", "Inyectar falla")) return;
+  enviar({accion: "falla", valor: activar}, "Falla de prueba");
+};
+
+function tostada(txt, error) {
+  const t = document.createElement("div"); t.className = "tostada" + (error ? " error" : ""); t.textContent = txt;
+  $("tostadas").appendChild(t); setTimeout(() => t.remove(), 4000);
+}
+
+/* =====================================================================
+   Causas, topicos, alertas, consola
+   ===================================================================== */
+(function () { $("causas").innerHTML = CAUSAS.map(([b, t, g]) => `<li data-b="${b}" class="${g ? "grave" : ""}"><span class="punto"></span>${t}</li>`).join(""); })();
+function pintarCausas(env, congelado) {
+  const r = env && !congelado ? env.reason : 0;
+  document.querySelectorAll("#causas li").forEach(li => li.classList.toggle("on", (r & +li.dataset.b) !== 0));
+}
+function pintarTopicos(ts) {
+  $("topicos").innerHTML = ts.map(t => {
+    let c = "";
+    if (t.edad !== null) {
+      const lim = t.esperado_hz > 0 ? Math.max(3 / t.esperado_hz, 0.3) : Infinity;
+      c = t.edad < lim ? "ok" : (t.edad < lim * 5 ? "medio" : "mal");
+    }
+    const hz = t.esperado_hz > 0 ? (t.edad !== null && t.edad < 2 ? t.hz.toFixed(t.hz < 10 ? 1 : 0) + " Hz" : "sin datos") : (t.n + " msgs");
+    const edad = t.edad === null ? "nunca" : t.edad < 1 ? Math.round(t.edad * 1000) + " ms" : t.edad < 120 ? t.edad.toFixed(0) + " s" : Math.round(t.edad / 60) + " min";
+    return `<tr><td><span class="punto ${c}"></span><code>${t.nombre}</code></td><td>${hz}</td><td>${edad}</td></tr>`;
+  }).join("");
+}
+const registro = [];
+function registroLocal(tipo, texto) { registro.push({id: "l" + Date.now() + Math.random(), t: Date.now() / 1000, tipo, texto, nueva: true}); dibujarAlertas(); }
+function pintarAlertas(al) {
+  let hubo = false;
+  for (const a of al) {
+    if (alertasVistas.has(a.id)) continue;
+    alertasVistas.add(a.id); hubo = true;
+    let tipo = "", texto = a.texto;
+    const m = /^(CRITICAL|WARNING|INFO):\s*/.exec(texto);
+    if (m) { tipo = m[1] === "CRITICAL" ? "critica" : m[1] === "WARNING" ? "aviso" : ""; texto = texto.slice(m[0].length); }
+    registro.push({id: a.id, t: a.t, tipo, texto, nueva: true});
+  }
+  if (hubo) dibujarAlertas();
+}
+function dibujarAlertas() {
+  registro.sort((a, b) => b.t - a.t); registro.length = Math.min(registro.length, 60);
+  $("alertasVacio").classList.toggle("oculto", registro.length > 0);
+  $("alertas").innerHTML = registro.map(a => {
+    const h = new Date(a.t * 1000).toLocaleTimeString("es-MX", {hour12: false});
+    const c = a.tipo + (a.nueva ? " nueva" : ""); a.nueva = false;
+    return `<li class="${c}"><time>${h}</time><span>${a.texto.replace(/[<>&]/g, s => ({"<": "&lt;", ">": "&gt;", "&": "&amp;"}[s]))}</span></li>`;
+  }).join("");
+}
+function pintarConsola(p) {
+  if (!p || !p.consola || !p.consola.length) return;
+  const ultimoId = p.consola.at(-1).id;
+  if (ultimoId === consolaVista) return;
+  consolaVista = ultimoId;
+  const pre = $("consolaTxt"), abajo = pre.scrollTop + pre.clientHeight >= pre.scrollHeight - 8;
+  pre.textContent = p.consola.map(l => l.texto).join("\n");
+  if (abajo) pre.scrollTop = pre.scrollHeight;
+  if (p.consola.some(l => /ERROR|error:|Traceback/.test(l.texto)) && !$("consola").open && p.vivo === false) $("consola").open = true;
+}
+
+/* =====================================================================
+   Historia (lienzo con cursor)
+   ===================================================================== */
+const hist = []; let ventana = 30, pausado = false, congeladoEn = null, cursorX = null;
+function historia(f, env, congelado) {
+  const hay = env && !congelado;
+  hist.push({
+    t: f.t, v: hay ? env.speed * KMH : null, cap: hay && env.active && env.speed_cap !== null ? env.speed_cap * KMH : null,
+    zona: f.zona && f.zona.valid && f.zona.limit_mps ? f.zona.limit_mps * KMH : null, isa: f.isa_kmh ?? null,
+    freno: hay ? Math.abs(env.brake_request || 0) : null, st: hay ? env.state : -1,
+  });
+  while (hist.length && hist[0].t < f.t - 200) hist.shift();
+}
+document.querySelectorAll(".segmentado button").forEach(b => b.onclick = () => {
+  ventana = +b.dataset.v; document.querySelectorAll(".segmentado button").forEach(x => x.setAttribute("aria-pressed", x === b));
+});
+function alternarPausa() { pausado = !pausado; congeladoEn = pausado ? (hist.at(-1)?.t ?? null) : null; $("bPausa").textContent = pausado ? "Reanudar" : "Pausar"; }
+$("bPausa").onclick = alternarPausa;
+document.addEventListener("keydown", e => { if (e.key === "p" && !/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)) alternarPausa(); });
+const cv = $("grafica"), ctx = cv.getContext("2d");
+cv.addEventListener("mousemove", e => { cursorX = e.offsetX; });
+cv.addEventListener("mouseleave", () => { cursorX = null; $("globo").classList.add("oculto"); });
+function dibujarHistoria() {
+  const dpr = window.devicePixelRatio || 1, W = cv.clientWidth, H = cv.clientHeight;
+  if (cv.width !== W * dpr || cv.height !== H * dpr) { cv.width = W * dpr; cv.height = H * dpr; }
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+  const izq = 40, der = 10, arr = 8, alto = H - 70, fy0 = arr + alto + 22, fh = 36;
+  const tFin = congeladoEn ?? (hist.at(-1)?.t ?? Date.now() / 1000), tIni = tFin - ventana;
+  const datos = hist.filter(p => p.t >= tIni && p.t <= tFin);
+  let ymax = 10; datos.forEach(p => ymax = Math.max(ymax, p.v || 0, p.cap || 0, p.zona || 0, p.isa || 0));
+  ymax = Math.ceil(ymax * 1.15 / 10) * 10;
+  const X = t => izq + (W - izq - der) * (t - tIni) / ventana, Y = v => arr + alto * (1 - v / ymax);
+  const fmax = Math.max(ultimo?.params?.freno_max_mps2 || 1, ...datos.map(p => p.freno || 0));
+  const FY = b => fy0 + fh * (b / fmax);
+  // bandas de estado
+  for (let i = 0; i < datos.length - 1; i++) {
+    const s = datos[i].st;
+    if (s === 3 || s === 0 || s === -1) {
+      ctx.fillStyle = s === 3 ? "rgba(240,82,79,.16)" : "rgba(92,110,122,.14)";
+      ctx.fillRect(X(datos[i].t), arr, X(datos[i + 1].t) - X(datos[i].t) + 0.5, alto);
+    }
+  }
+  // rejilla
+  ctx.font = "12px " + css("--f-cond"); ctx.fillStyle = css("--tenue"); ctx.strokeStyle = css("--linea"); ctx.lineWidth = 1;
+  const paso = ymax > 80 ? 20 : 10;
+  for (let v = 0; v <= ymax; v += paso) { const y = Math.round(Y(v)) + .5; ctx.beginPath(); ctx.moveTo(izq, y); ctx.lineTo(W - der, y); ctx.stroke(); ctx.fillText(v, 8, y + 4); }
+  ctx.fillText("km/h", 8, arr + alto + 16);
+  const pasoT = ventana <= 30 ? 5 : ventana <= 60 ? 10 : 30;
+  for (let t = Math.ceil(tIni / pasoT) * pasoT; t <= tFin; t += pasoT) {
+    const x = X(t); ctx.fillText((t - tFin).toFixed(0) + " s", x - 10, arr + alto + 16);
+  }
+  ctx.fillText("freno", 8, fy0 + 14);
+  ctx.fillStyle = css("--panel-2"); ctx.fillRect(izq, fy0, W - izq - der, fh);
+  // freno (area hacia abajo)
+  ctx.fillStyle = "rgba(242,179,61,.55)"; ctx.beginPath(); let abierto = false;
+  datos.forEach((p, i) => { if (p.freno === null) return; if (!abierto) { ctx.moveTo(X(p.t), fy0); abierto = true; } ctx.lineTo(X(p.t), FY(p.freno)); if (i === datos.length - 1 || datos[i + 1].freno === null) { ctx.lineTo(X(p.t), fy0); ctx.closePath(); ctx.fill(); ctx.beginPath(); abierto = false; } });
+  const serie = (k, color, ancho, guiones, escalon) => {
+    ctx.strokeStyle = color; ctx.lineWidth = ancho; ctx.setLineDash(guiones || []); ctx.beginPath(); let prev = null;
+    for (const p of datos) {
+      if (p[k] === null || p[k] === undefined) { prev = null; continue; }
+      const x = X(p.t), y = Y(p[k]);
+      if (prev === null) ctx.moveTo(x, y); else { if (escalon) ctx.lineTo(x, prev); ctx.lineTo(x, y); }
+      prev = y;
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+  };
+  serie("zona", css("--zona"), 2, [5, 5], true);
+  serie("isa", css("--isa"), 2, [2, 4], true);
+  serie("cap", css("--nominal"), 2.5, null, false);
+  serie("v", css("--tinta"), 2.5, null, false);
+  // cursor
+  const g = $("globo");
+  if (cursorX !== null && cursorX > izq && datos.length) {
+    const tc = tIni + (cursorX - izq) / (W - izq - der) * ventana;
+    let p = datos[0]; for (const q of datos) if (Math.abs(q.t - tc) < Math.abs(p.t - tc)) p = q;
+    const x = X(p.t);
+    ctx.strokeStyle = "rgba(230,238,242,.5)"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x + .5, arr); ctx.lineTo(x + .5, fy0 + fh); ctx.stroke();
+    if (p.v !== null) { ctx.fillStyle = css("--tinta"); ctx.beginPath(); ctx.arc(x, Y(p.v), 4, 0, 7); ctx.fill(); }
+    const est = p.st >= 0 ? ESTADOS[p.st]?.txt : "Sin Guardian";
+    g.innerHTML = `<div><span>Hace</span>${(tFin - p.t).toFixed(1)} s</div><div><span>Estado</span>${est}</div>` +
+      `<div><span>Velocidad</span>${fmt(p.v)} km/h</div><div><span>Tope</span>${fmt(p.cap)} km/h</div>` +
+      `<div><span>Zona</span>${fmt(p.zona)} km/h</div><div><span>ISA</span>${fmt(p.isa, 0)} km/h</div><div><span>Freno</span>${p.freno ? "−" + p.freno.toFixed(2) : "0.00"} m/s²</div>`;
+    g.classList.remove("oculto");
+    const izqGlobo = x + 170 > W ? x - 190 : x; g.style.left = izqGlobo + "px"; g.style.top = (arr + alto / 2) + "px";
+  }
+  if (pausado) { ctx.fillStyle = css("--limita"); ctx.font = "600 14px " + css("--f-cond"); ctx.fillText("En pausa (tecla P para reanudar)", izq + 8, arr + 16); }
+}
+function cuadro() { dibujarHistoria(); requestAnimationFrame(cuadro); }
+
+setInterval(() => { $("reloj").textContent = new Date().toLocaleTimeString("es-MX", {hour12: false}); }, 500);
+
+/* =====================================================================
+   Simulacion (sin ROS): misma forma de datos que /eventos
+   ===================================================================== */
+function iniciarDemo() {
+  $("avisoDemo").classList.remove("oculto");
+  enlace("medio", "Demostración");
+  sim = new Simulador();
+  setInterval(() => recibir(sim.paso(0.05)), 50);
+}
+class Simulador {
+  constructor() {
+    this.vivo = false; this.inicio = null; this.cfg = null; this.codigo = null; this.t = 0; this.tArr = 0;
+    this.enabled = false; this.falla = false; this.estado = 1; this.v = 0; this.capLimp = null; this.zonaEff = 8.34;
+    this.counter = 0; this.latCnt = 0; this.alertas = []; this.alertaId = 0; this.ultAlerta = ""; this.tUltAlerta = 0;
+    this.consola = []; this.lineaId = 0; this.recuperando = 0; this.resetPedido = false;
+    this.top = {env: [], lat: [], zona: [], isa: [], alert: 0, diag: []}; this.tAlerta = null;
+    this.linea("HMI en modo demostración.");
+  }
+  linea(t) { this.consola.push({id: ++this.lineaId, t: Date.now() / 1000, texto: t}); if (this.consola.length > 200) this.consola.shift(); }
+  alerta(t) {
+    const ahora = Date.now() / 1000;
+    if (t === this.ultAlerta && ahora - this.tUltAlerta < 1) return;
+    this.ultAlerta = t; this.tUltAlerta = ahora;
+    this.alertas.push({id: ++this.alertaId, t: ahora, texto: t}); if (this.alertas.length > 40) this.alertas.shift();
+    this.tAlerta = ahora;
+  }
+  mando(c) {
+    return new Promise(res => setTimeout(() => {
+      if (c.accion === "iniciar") {
+        if (this.vivo) return res({ok: false, mensaje: "El Guardian ya esta corriendo"});
+        this.vivo = true; this.inicio = Date.now() / 1000; this.tArr = 0; this.cfg = c; this.codigo = null; this.estado = 1; this.counter = 0;
+        this.linea(`$ ros2 launch guardian_supervisor guardian_v3.launch.py speed_source:=${c.speed_source} steer_source:=${c.steer_source} log_csv:=${c.log_csv}`);
+        this.linea("[INFO] [launch]: All log files can be found below /root/.ros/log");
+        return res({ok: true, mensaje: "Guardian iniciado"});
+      }
+      if (c.accion === "detener") {
+        if (!this.vivo) return res({ok: false, mensaje: "El Guardian no esta corriendo desde la HMI"});
+        this.vivo = false; this.falla = false; this.codigo = 0;
+        this.linea("[WARNING] [launch]: user interrupted with ctrl-c (SIGINT)"); this.linea("[guardian_supervisor_v3_node-1] process has finished cleanly");
+        this.linea("Proceso terminado (codigo 0)");
+        return res({ok: true, mensaje: "Guardian detenido"});
+      }
+      if (c.accion === "enable") { this.enabled = !!c.valor; this.linea(`[guardian_v3]: Bandera enable -> ${this.enabled}`); return res({ok: true, mensaje: c.valor ? "Guardian activado" : "Guardian desactivado"}); }
+      if (c.accion === "reset") { this.resetPedido = true; return res({ok: true, mensaje: "Reinicio enviado"}); }
+      if (c.accion === "falla") { this.falla = !!c.valor; return res({ok: true, mensaje: c.valor ? "Falla de prueba activada" : "Falla de prueba retirada"}); }
+      res({ok: false, mensaje: "Accion desconocida"});
+    }, 250));
+  }
+  marca(k) { this.top[k].push(performance.now()); if (this.top[k].length > 40) this.top[k].shift(); }
+  topico(nombre, k, esperado) {
+    const a = this.top[k]; const ahora = performance.now();
+    const edad = a.length ? (ahora - a.at(-1)) / 1000 : null;
+    const hz = a.length > 2 && edad < 2 ? (a.length - 1) / ((a.at(-1) - a[0]) / 1000) : 0;
+    return {nombre, hz: Math.round(hz * 10) / 10, edad, esperado_hz: esperado, n: a.length};
+  }
+  paso(dt) {
+    this.t += dt;
+    const MAX = 8.34, PISO = 4.0, L = 2.9, ALAT = 2.94, GMAX = 0.52;
+    // perfil de manejo: acelera, pasa el tope, frena, curvas
+    const objetivo = (6 + 5.5 * Math.sin(this.t / 7) + 2.5 * Math.sin(this.t / 2.3)) ;
+    // zona: alterna 30 y 20 km/h; el ISA la sigue con algo de retraso
+    const zona = (Math.floor(this.t / 22) % 2 === 0) ? 8.33 : 5.56;
+    const isa = (Math.floor((this.t - 3) / 22) % 2 === 0) ? 30 : 20;
+    for (let i = 0; i < 2; i++) this.marca("zona"); if (Math.random() < dt) this.marca("isa");
+    let env = null, lat = null, diag = null, enabledOut = this.vivo ? this.enabled : null;
+    if (this.vivo) {
+      this.tArr += dt;
+      if (this.tArr > 1.2) {
+        // ---- maquina de estados ----
+        if (!this.enabled) this.estado = 0;
+        else if (this.falla) { if (this.estado !== 3) { this.estado = 3; this.capLimp = Math.min(this.v, this.zonaEff); } }
+        else if (this.estado === 0 || this.estado === 1) this.estado = 2;
+        else if (this.estado === 3 && this.resetPedido) { this.recuperando = 1.0; }
+        this.resetPedido = false;
+        if (this.estado === 3 && this.recuperando > 0 && !this.falla) { this.recuperando -= dt; if (this.recuperando <= 0) { this.estado = 2; this.capLimp = null; } }
+        // tope de zona: baja a 1 m/s2, sube de inmediato
+        this.zonaEff = zona >= this.zonaEff ? zona : Math.max(zona, this.zonaEff - 1.0 * dt);
+        let cap = Math.min(MAX, this.zonaEff);
+        if (this.estado === 3) { this.capLimp = Math.max(PISO, this.capLimp - 1.0 * dt); cap = this.capLimp; }
+        const activo = this.estado !== 0;
+        // el "conductor" sigue su objetivo; el freno del Guardian empuja hacia el tope
+        let freno = 0;
+        if (activo && this.v > 0.9 * cap) freno = -Math.min(1.0, (this.v - 0.9 * cap) / (0.1 * cap) * 1.0);
+        const acel = Math.max(-1.5, Math.min(1.2, (objetivo - this.v) * 0.6)) + (activo ? freno * 1.4 : 0);
+        this.v = Math.max(0, this.v + acel * dt);
+        const v = this.v;
+        const limite = v > 0.5 ? Math.min(GMAX, Math.atan(L * ALAT / (v * v))) : GMAX;
+        const demanda = 0.32 * Math.sin(this.t / 3.1) + 0.06 * Math.sin(this.t * 1.7);
+        const latLim = activo && Math.abs(demanda) > 0.8 * limite;
+        const conformada = activo ? Math.max(-limite, Math.min(limite, demanda)) : demanda;
+        let razon = 0; if (!this.enabled) razon |= 8; if (this.falla) razon |= 4; if (this.estado === 3) razon |= 16;
+        this.counter = (this.counter + 1) % 65536;
+        env = {counter: this.counter, state: this.estado, active: activo, reason: razon, speed: v, speed_cap: activo ? cap : MAX,
+          brake_request: activo ? freno : 0, steer_limit: activo ? limite : GMAX, steer_shaped: conformada, steer_rate_limit: 0.6,
+          speed_limit_active: activo && freno < -0.001, lateral_limit_active: latLim};
+        const latEn = this.enabled && v >= 3.9;
+        this.latCnt = (this.latCnt + 1) % 256;
+        lat = {counter: this.latCnt, lat_enable: latEn, valid: this.enabled && !this.falla, limit_left: limite, limit_right: -limite,
+          zone_left: 0.8 * limite, zone_right: -0.8 * limite, speed_used: v};
+        for (let i = 0; i < 2; i++) { this.marca("env"); this.marca("lat"); }
+        if (Math.random() < 0.5) this.marca("diag");
+        diag = this.estado === 3 ? {level: 2, message: "LIMP: modo limitado, requiere reinicio"} : this.estado === 0 ? {level: 1, message: "DESACTIVADO (enabled=false)"} : {level: 0, message: "NOMINAL"};
+        if (this.estado === 3) this.alerta("CRITICAL: Guardian en modo LIMITADO. Velocidad maxima bajando; se requiere reinicio.");
+        else if (this.estado === 0) this.alerta("WARNING: Guardian DESACTIVADO (enabled=false). Sin limites de velocidad ni lateral.");
+        else if (env.speed_limit_active) this.alerta("WARNING: Limite de velocidad. Peticion de freno activa.");
+        else if (latLim) this.alerta("WARNING: Limite de aceleracion lateral (0.3 g). Direccion limitada.");
+        if (this.tAlerta && Date.now() / 1000 - this.tAlerta < 0.06) this.top.alert++;
+      } else if (this.tArr < dt * 1.5) this.linea("[guardian_v3]: Guardian v3 [50 Hz] velocidad=" + this.cfg.speed_source + " direccion=" + this.cfg.steer_source + " enabled=false tope=8.34 m/s");
+    }
+    const t = this.topico.bind(this);
+    return {
+      t: Date.now() / 1000,
+      params: {freno_max_mps2: 1.0, giro_max_rad: 0.52, mandos: true, defaults: {speed_source: "bsm", steer_source: "steering_report", log_csv: "/tmp/guardian_log.csv"}},
+      env, lat, zona: {zone_id: zona > 7 ? 12 : 13, limit_mps: zona, valid: true}, isa_kmh: isa, enabled: enabledOut,
+      falla_externa: this.falla, diag, alertas: this.alertas,
+      topicos: [t("/guardian/envelope", "env", 50), t("/guardian/steering_limits", "lat", 50), t("/zone/speed_limit", "zona", 10),
+        t("/guardian_isa/speed_limit_kmh", "isa", 1), {nombre: "/guardian/alert", hz: 0, edad: this.tAlerta ? Date.now() / 1000 - this.tAlerta : null, esperado_hz: 0, n: this.alertaId},
+        t("/diagnostics", "diag", 10)],
+      proceso: {vivo: this.vivo, pid: this.vivo ? 48213 : null, inicio: this.inicio, config: this.cfg, codigo_salida: this.codigo, consola: this.consola},
+    };
+  }
+}
+
+/* ---------- arranque ---------- */
+function arrancar() { construirDial(); construirAbanico(); requestAnimationFrame(cuadro); conectar(); }
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(arrancar, arrancar); else arrancar();
+</script>
+</body>
+</html>
