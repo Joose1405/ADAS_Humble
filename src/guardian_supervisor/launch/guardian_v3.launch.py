@@ -11,7 +11,7 @@ def generate_launch_description():
     return LaunchDescription([
         DeclareLaunchArgument('log_csv', default_value='/tmp/guardian_log.csv',
                               description='CSV de registro para analyze_log.py ("" = sin registro)'),
-        DeclareLaunchArgument('speed_source', default_value='bsm', description='bsm | can'),
+        DeclareLaunchArgument('speed_source', default_value='can', description='can (default) | bsm'),
         DeclareLaunchArgument('steer_source', default_value='steering_report',
                               description='steering_report | yaw_rate'),
         Node(package='guardian_supervisor', executable='guardian_supervisor_v3_node',

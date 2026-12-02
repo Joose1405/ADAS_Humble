@@ -1,7 +1,7 @@
 """HMI del Guardian v3. Levanta el servidor web e imprime el link; el navegador lo abres tu.
 
   ros2 launch guardian_hmi guardian_hmi.launch.py                       # solo HMI; el Guardian se inicia con el boton
-  ros2 launch guardian_hmi guardian_hmi.launch.py arrancar_guardian:=true speed_source:=can steer_source:=yaw_rate
+  ros2 launch guardian_hmi guardian_hmi.launch.py arrancar_guardian:=true speed_source:=bsm steer_source:=yaw_rate
   ros2 launch guardian_hmi guardian_hmi.launch.py puerto:=8095
 
 El Guardian lo lanza la HMI como proceso hijo (no este launch), asi el boton Detener lo puede apagar.
@@ -21,7 +21,7 @@ def generate_launch_description():
         DeclareLaunchArgument('host', default_value='127.0.0.1', description='0.0.0.0 para verla desde otra maquina (expone los mandos)'),
         DeclareLaunchArgument('permitir_mandos', default_value='true'),
         DeclareLaunchArgument('arrancar_guardian', default_value='false', description='inicia el Guardian al abrir la HMI'),
-        DeclareLaunchArgument('speed_source', default_value='bsm', description='bsm | can'),
+        DeclareLaunchArgument('speed_source', default_value='can', description='can (default) | bsm'),
         DeclareLaunchArgument('steer_source', default_value='steering_report', description='steering_report | yaw_rate'),
         DeclareLaunchArgument('log_csv', default_value='/tmp/guardian_log.csv'),
         DeclareLaunchArgument('use_sim_time', default_value='false'),

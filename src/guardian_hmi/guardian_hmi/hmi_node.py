@@ -25,13 +25,13 @@ Sirve (http.server de la stdlib; la pagina no usa librerias externas):
   /              pagina HTML
   /eventos       Server-Sent Events con el estado agregado a tasa_hmi_hz (20 Hz)
   /estado.json   el mismo estado, una vez
-  /mando (POST)  {"accion": "iniciar", "speed_source": "bsm|can", "steer_source": "steering_report|yaw_rate",
+  /mando (POST)  {"accion": "iniciar", "speed_source": "can|bsm", "steer_source": "steering_report|yaw_rate",
                   "log_csv": "/tmp/guardian_log.csv" | ""}
                  {"accion": "detener"} | {"accion": "enable", "valor": bool} | {"accion": "reset"}
                  {"accion": "falla", "valor": bool}
 
 Parametros: puerto (8095), host (127.0.0.1), tasa_hmi_hz (20), permitir_mandos (true),
-  arrancar_guardian (false: inicia el Guardian al abrir la HMI), speed_source (bsm), steer_source
+  arrancar_guardian (false: inicia el Guardian al abrir la HMI), speed_source (can), steer_source
   (steering_report), log_csv (/tmp/guardian_log.csv), paquete_guardian (guardian_supervisor),
   launch_guardian (guardian_v3.launch.py), topico_isa, topico_zona, topico_limites_lat,
   diagnostics_name (control/guardian), freno_max_mps2 (1.0), giro_max_rad (0.52),
@@ -65,7 +65,7 @@ except ImportError:   # sin av_msgs la HMI sigue; el volante usa solo el tópico
 
 TIPOS_VOLANTE_CAN = {'std_msgs/msg/Float64': Float64, 'std_msgs/msg/Float32': Float32}
 
-FUENTES_VELOCIDAD = ('bsm', 'can')
+FUENTES_VELOCIDAD = ('can', 'bsm')
 FUENTES_DIRECCION = ('steering_report', 'yaw_rate')
 
 
@@ -248,7 +248,7 @@ class GuardianHMI(Node):
         self.permitir_mandos = bool(dp('permitir_mandos', True).value)
         arrancar = bool(dp('arrancar_guardian', False).value)
         self.defaults = {
-            'speed_source': dp('speed_source', 'bsm').value,
+            'speed_source': dp('speed_source', 'can').value,
             'steer_source': dp('steer_source', 'steering_report').value,
             'log_csv': dp('log_csv', '/tmp/guardian_log.csv').value,
         }

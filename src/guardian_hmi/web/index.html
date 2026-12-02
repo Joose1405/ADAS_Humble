@@ -198,7 +198,7 @@ body.destello::after{content:"";position:fixed;inset:0;pointer-events:none;box-s
       <h2 id="hModelo">Nodo Guardian</h2>
       <div class="proc"><span class="punto" id="procPunto" style="margin-top:6px"></span><div><b id="procTxt">Detenido</b><span id="procSub">Elige las fuentes y arráncalo.</span></div></div>
       <label class="campo">Fuente de velocidad
-        <select id="selVel"><option value="bsm">BSM corregida (/v2v/bsm)</option><option value="can">CAN con mapa (/spdg/vehicle_speed)</option></select>
+        <select id="selVel"><option value="can">CAN con mapa (/spdg/vehicle_speed)</option><option value="bsm">BSM corregida (/v2v/bsm)</option></select>
       </label>
       <label class="campo">Fuente de dirección
         <select id="selDir"><option value="steering_report">Reporte de dirección (ángulo de rueda)</option><option value="yaw_rate">Guiñada (/spdg/yaw_rate)</option></select>
@@ -1128,7 +1128,7 @@ class Simulador {
       t: Date.now() / 1000,
       direccion: {angle: this.rueda, commanded: ruedaObjetivo, valid: true, edad: 0.02},
       volante_can: {grados: this.rueda * 15 * 180 / Math.PI + 1.5, edad: 0.02, tipo: "std_msgs/msg/Float64"},
-      params: {freno_max_mps2: 1.0, giro_max_rad: 0.52, relacion_direccion: 15, topico_direccion: "/vehicle/steering_report", topico_volante_can: "/spdg/steering_angle", mandos: true, defaults: {speed_source: "bsm", steer_source: "steering_report", log_csv: "/tmp/guardian_log.csv"}},
+      params: {freno_max_mps2: 1.0, giro_max_rad: 0.52, relacion_direccion: 15, topico_direccion: "/vehicle/steering_report", topico_volante_can: "/spdg/steering_angle", mandos: true, defaults: {speed_source: "can", steer_source: "steering_report", log_csv: "/tmp/guardian_log.csv"}},
       env, lat, zona: {zone_id: zona > 7 ? 12 : 13, limit_mps: zona, valid: true}, isa_kmh: isa, enabled: enabledOut,
       falla_externa: this.falla, diag, alertas: this.alertas,
       topicos: [t("/guardian/envelope", "env", 50), t("/guardian/steering_limits", "lat", 50), t("/zone/speed_limit", "zona", 10),
