@@ -1,0 +1,62 @@
+# guardian_hmi
+
+HMI web para **ver y operar** el Guardian v3 (`guardian_supervisor_v3_node`) desde el navegador.
+
+## Qué muestra
+
+- **Velocímetro** con el letrero de límite que se mueve sobre el arco hasta el tope efectivo. La franja ámbar
+  marca dónde empieza el freno (90 % del tope) y la roja, lo que queda por encima del tope. También muestra
+  el límite de zona (`/zone/speed_limit`) y el límite que decide Guardian ISA (`/guardian_isa/speed_limit_kmh`).
+- **Petición de freno** (`brake_request`) en barra.
+- **Abanico de dirección**: ángulo de rueda permitido a la izquierda y a la derecha, zona de aproximación
+  (80 %), dirección ya suavizada y la llanta girando. Muestra si la asistencia lateral está habilitada y si los
+  límites son válidos.
+- **Historia** de 30 s, 1 min o 3 min: velocidad, tope, zona, ISA y freno, con bandas de estado. Al pasar el
+  cursor ves los valores de ese instante. La tecla P pausa.
+- **Alertas** de `/guardian/alert` y los mandos que diste, **causas activas** (máscara `reason`) y
+  **salud de tópicos** (Hz y edad).
+- **Latido**: si el `counter` de la envolvente deja de subir, la HMI lo marca como *Envolvente congelada*.
+
+## Mandos
+
+| Botón | Qué hace |
+|---|---|
+| Iniciar / Detener Guardian | Lanza o apaga `ros2 launch guardian_supervisor guardian_v3.launch.py` como proceso hijo, con la fuente de velocidad (`bsm`/`can`), la de dirección (`steering_report`/`yaw_rate`) y el CSV que elijas |
+| Límites activos | Publica `/guardian/enable` (latched). El YAML arranca con `enabled: false`, así que este es el paso para que limite |
+| Reiniciar modo limitado | Publica `/guardian/reset` = true. Solo se habilita en LIMP |
+| Falla de prueba | Publica `/guardian/external_fault` = true (se repite cada 0.5 s) o false. Lleva el Guardian a LIMP |
+| Consola del nodo | Salida del proceso que arrancó la HMI |
+
+Desactivar los límites, detener el nodo e inyectar la falla piden confirmación. Si ya hay un Guardian
+corriendo fuera de la HMI, se ve su envolvente pero el botón Iniciar queda bloqueado para no tener dos nodos.
+
+## Instalación y uso
+
+Copia la carpeta a `src/guardian_hmi` del workspace de ADAS_Humble y compila:
+
+```bash
+colcon build --packages-select guardian_msgs guardian_supervisor guardian_hmi
+source install/setup.bash
+ros2 launch guardian_hmi guardian_hmi.launch.py                 # abre http://localhost:8095/
+ros2 launch guardian_hmi guardian_hmi.launch.py arrancar_guardian:=true speed_source:=can steer_source:=yaw_rate
+```
+
+Argumentos del launch: `puerto` (8095), `host` (127.0.0.1), `permitir_mandos` (true), `arrancar_guardian`
+(false), `speed_source`, `steer_source`, `log_csv` (/tmp/guardian_log.csv), `abrir_navegador` (true, usa
+`xdg-open`), `use_sim_time`.
+
+- Dentro de Docker sin escritorio usa `abrir_navegador:=false` y abre `http://localhost:8095/` desde el
+  host (con `--network host`).
+- `host:=0.0.0.0` la expone a la red **con los mandos**. Úsalo solo en una red de prueba o lanza con
+  `permitir_mandos:=false`.
+
+## Demostración sin ROS
+
+Abre `web/index.html` directo en el navegador (o agrega `?demo` a la URL) y tendrás un Guardian simulado
+con la misma forma de datos: arranque, límites de zona 30/20 km/h, frenado, curvas, LIMP y reinicio.
+
+## Requisitos
+
+Python 3 de la stdlib, `rclpy` y los mensajes `guardian_msgs`, `std_msgs` y `diagnostic_msgs`. La página no
+usa librerías externas. Las fuentes Barlow se cargan de Google Fonts si hay internet; si no, usa
+Bahnschrift o la sans del sistema.
