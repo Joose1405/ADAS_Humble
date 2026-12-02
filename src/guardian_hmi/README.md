@@ -42,11 +42,12 @@ ros2 launch guardian_hmi guardian_hmi.launch.py arrancar_guardian:=true speed_so
 ```
 
 Argumentos del launch: `puerto` (8095), `host` (127.0.0.1), `permitir_mandos` (true), `arrancar_guardian`
-(false), `speed_source`, `steer_source`, `log_csv` (/tmp/guardian_log.csv), `abrir_navegador` (true, usa
-`xdg-open`), `use_sim_time`.
+(false), `speed_source`, `steer_source`, `log_csv` (/tmp/guardian_log.csv), `abrir_navegador` (true: intenta
+`xdg-open`, `sensible-browser` o `gio`; si ninguno sirve solo imprime la URL), `use_sim_time`.
 
-- Dentro de Docker sin escritorio usa `abrir_navegador:=false` y abre `http://localhost:8095/` desde el
-  host (con `--network host`).
+- Dentro de Docker o por SSH no suele haber navegador: el launch imprime la URL y la HMI sigue corriendo.
+  Abre `http://localhost:8095/` en el host (contenedor con `--network host`) o, desde otra compu, haz un
+  tunel: `ssh -L 8095:localhost:8095 usuario@maquina` y abre `http://localhost:8095/` en tu navegador.
 - `host:=0.0.0.0` la expone a la red **con los mandos**. Úsalo solo en una red de prueba o lanza con
   `permitir_mandos:=false`.
 
