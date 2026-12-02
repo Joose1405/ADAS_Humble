@@ -30,7 +30,7 @@ HMI web para **ver y operar** el Guardian v3 (`guardian_supervisor_v3_node`) des
 
 | Botón | Qué hace |
 |---|---|
-| Iniciar / Detener Guardian | Lanza o apaga `ros2 launch guardian_supervisor guardian_v3.launch.py` como proceso hijo, con la fuente de velocidad (`bsm`/`can`), la de dirección (`steering_report`/`yaw_rate`) y el CSV que elijas |
+| Iniciar / Detener Guardian | Lanza o apaga `ros2 launch guardian_supervisor guardian_v3.launch.py` como proceso hijo, con la fuente de velocidad (`can` por defecto o `bsm`), la de dirección (`steering_report`/`yaw_rate`) y el CSV que elijas |
 | Límites activos | Publica `/guardian/enable` (latched). El YAML arranca con `enabled: false`, así que este es el paso para que limite |
 | Reiniciar modo limitado | Publica `/guardian/reset` = true. Solo se habilita en LIMP |
 | Falla de prueba | Publica `/guardian/external_fault` = true (se repite cada 0.5 s) o false. Lleva el Guardian a LIMP |
@@ -47,11 +47,11 @@ Copia la carpeta a `src/guardian_hmi` del workspace de ADAS_Humble y compila:
 colcon build --packages-select guardian_msgs guardian_supervisor guardian_hmi
 source install/setup.bash
 ros2 launch guardian_hmi guardian_hmi.launch.py                 # imprime el link http://localhost:8095/
-ros2 launch guardian_hmi guardian_hmi.launch.py arrancar_guardian:=true speed_source:=can steer_source:=yaw_rate
+ros2 launch guardian_hmi guardian_hmi.launch.py arrancar_guardian:=true speed_source:=bsm steer_source:=yaw_rate
 ```
 
 Argumentos del launch: `puerto` (8095), `host` (127.0.0.1), `permitir_mandos` (true), `arrancar_guardian`
-(false), `speed_source`, `steer_source`, `log_csv` (/tmp/guardian_log.csv), `use_sim_time`.
+(false), `speed_source` (can), `steer_source`, `log_csv` (/tmp/guardian_log.csv), `use_sim_time`.
 El launch no abre ningún navegador: imprime el link y tú lo abres.
 
 - Abre `http://localhost:8095/` en el host (contenedor con `--network host`) o, desde otra compu, haz un

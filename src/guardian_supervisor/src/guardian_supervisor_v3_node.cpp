@@ -3,8 +3,8 @@
 // Toda la logica vive en guardian_core.hpp (probada con g++ sin ROS).
 //
 // Entradas (todas por "ultimo valor", sin sincronizar por header.stamp):
-//   velocidad  : /v2v/bsm (v2v_msgs/BSM, campo velocity, m/s) = velocidad YA CORREGIDA de ego_state
-//                (speed_source:=bsm). Respaldo: /spdg/vehicle_speed (km/h) + mapa CAN (speed_source:=can).
+//   velocidad  : /spdg/vehicle_speed (km/h) + mapa CAN (speed_source:=can, por defecto) o
+//                /v2v/bsm (v2v_msgs/BSM, campo velocity, m/s) = velocidad corregida de ego_state (speed_source:=bsm).
 //   direccion  : /vehicle/steering_report (av_msgs/SteeringReport, angulo de rueda) o
 //                /spdg/yaw_rate (deg/s) convertida con la geometria (steer_source:=yaw_rate).
 //   /guardian/enable         std_msgs/Bool   bandera de activacion (transient_local)
@@ -89,7 +89,7 @@ public:
     steer_require_valid_ = declareB("steer_require_valid", true);
     const double rate_hz = std::max(10.0, declareD("publish_rate_hz", 50.0));
     diag_name_ = declareS("diagnostics_name", "control/guardian");
-    speed_source_ = declareS("speed_source", "bsm");
+    speed_source_ = declareS("speed_source", "can");
     steer_source_ = declareS("steer_source", "steering_report");
     const std::string bsm_topic = declareS("bsm_topic", "/v2v/bsm");
     const std::string can_topic = declareS("can_speed_topic", "/spdg/vehicle_speed");
