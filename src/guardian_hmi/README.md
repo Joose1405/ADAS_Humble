@@ -4,9 +4,11 @@ HMI web para **ver y operar** el Guardian v3 (`guardian_supervisor_v3_node`) des
 
 ## Qué muestra
 
-- **Velocímetro** con el letrero de límite que se mueve sobre el arco hasta el tope efectivo. La franja ámbar
-  marca dónde empieza el freno (90 % del tope) y la roja, lo que queda por encima del tope. También muestra
-  el límite de zona (`/zone/speed_limit`) y el límite que decide Guardian ISA (`/guardian_isa/speed_limit_kmh`).
+- **Velocímetro** con el letrero de límite de velocidad: muestra el límite que decide Guardian ISA
+  (`/guardian_isa/speed_limit_kmh`) y se mueve sobre el arco hasta ese valor cada vez que cambia. Si el ISA no
+  tiene dato (NaN o no llega), el letrero muestra el tope efectivo del Guardian. La franja ámbar marca dónde
+  empieza el freno (90 % del tope efectivo) y la roja, lo que queda por encima del tope: el Guardian frena en
+  su tope aunque el ISA marque más. También muestra el límite de zona (`/zone/speed_limit`).
 - **Petición de freno** (`brake_request`) en barra.
 - **Abanico de dirección**: ángulo de rueda permitido a la izquierda y a la derecha, zona de aproximación
   (80 %), dirección ya suavizada y la llanta girando. Muestra si la asistencia lateral está habilitada y si los
