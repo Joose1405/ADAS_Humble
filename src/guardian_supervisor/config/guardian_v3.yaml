@@ -42,7 +42,7 @@ guardian_v3:
     recover_hold_s: 1.0                 # entradas sanas tras el reinicio antes de volver a NOMINAL
 
     # ---------------- entradas ----------------
-    speed_source: "bsm"                 # "bsm" = BSM.velocity (corregida SOLO si ego_state corre con velocity_source=can) | "can" = /spdg/vehicle_speed + mapa de ego_state (el replay usa can)
+    speed_source: "can"                 # "bsm" = BSM.velocity (corregida SOLO si ego_state corre con velocity_source=can) | "can" = /spdg/vehicle_speed + mapa de ego_state (el replay usa can)
     bsm_topic: "/v2v/bsm"
     can_speed_topic: "/spdg/vehicle_speed"
     can_speed_map: "0:0, 60.7:58.3, 100:97.6"   # igual que ego_state.yaml (solo se usa con speed_source "can")
