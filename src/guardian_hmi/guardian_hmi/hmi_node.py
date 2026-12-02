@@ -18,6 +18,8 @@ Suscribe:
   /guardian_isa/speed_limit_kmh std_msgs/Float32 (1 Hz, opcional; NaN = sin dato)
   /guardian/enable              std_msgs/Bool (transient_local)
   /diagnostics                  diagnostic_msgs/DiagnosticArray (filtrado por diagnostics_name)
+  /vehicle/steering_report      av_msgs/SteeringReport (angulo de RUEDA en rad; el volante = rueda * relacion_direccion)
+  /spdg/steering_angle          std_msgs Float64/Float32 (opcional, del puente CAN; el tipo se detecta en vivo)
 
 Sirve (http.server de la stdlib; la pagina no usa librerias externas):
   /              pagina HTML
@@ -32,7 +34,10 @@ Parametros: puerto (8095), host (127.0.0.1), tasa_hmi_hz (20), permitir_mandos (
   arrancar_guardian (false: inicia el Guardian al abrir la HMI), speed_source (bsm), steer_source
   (steering_report), log_csv (/tmp/guardian_log.csv), paquete_guardian (guardian_supervisor),
   launch_guardian (guardian_v3.launch.py), topico_isa, topico_zona, topico_limites_lat,
-  diagnostics_name (control/guardian), freno_max_mps2 (1.0), giro_max_rad (0.52).
+  diagnostics_name (control/guardian), freno_max_mps2 (1.0), giro_max_rad (0.52),
+  topico_direccion (/vehicle/steering_report), relacion_direccion (15.0 = 7.8 rad de volante / 0.52 de rueda),
+  topico_volante_can (/spdg/steering_angle; vacio = no leerlo), escala_volante_can (1.0: el valor por esto da
+  grados de volante).
 """
 import collections
 import json
@@ -50,8 +55,15 @@ from rclpy.executors import ExternalShutdownException
 from rclpy.node import Node
 from rclpy.qos import DurabilityPolicy, QoSProfile, ReliabilityPolicy, qos_profile_sensor_data
 from diagnostic_msgs.msg import DiagnosticArray
-from std_msgs.msg import Bool, Float32, String
+from std_msgs.msg import Bool, Float32, Float64, String
 from guardian_msgs.msg import GuardianEnvelope, SteeringLimits, ZoneSpeedLimit
+
+try:
+    from av_msgs.msg import SteeringReport
+except ImportError:   # sin av_msgs la HMI sigue; el volante usa solo el tópico CAN
+    SteeringReport = None
+
+TIPOS_VOLANTE_CAN = {'std_msgs/msg/Float64': Float64, 'std_msgs/msg/Float32': Float32}
 
 FUENTES_VELOCIDAD = ('bsm', 'can')
 FUENTES_DIRECCION = ('steering_report', 'yaw_rate')
@@ -193,6 +205,11 @@ class EstadoHMI:
         self.diag = None
         self.alertas = collections.deque(maxlen=40)
         self.alerta_id = 0
+        self.direccion = None        # {'angle', 'commanded', 'valid'} rad de rueda
+        self.t_direccion = None
+        self.volante_can = None      # grados de volante (escala aplicada)
+        self.t_volante_can = None
+        self.tipo_volante_can = None
         self.topicos = collections.OrderedDict()
 
     def topico(self, nombre, esperado_hz):
@@ -213,6 +230,10 @@ class EstadoHMI:
                 'alertas': list(self.alertas),
                 'topicos': [fr.resumen(n) for n, fr in self.topicos.items()],
             }
+            ahora = time.monotonic()
+            f['direccion'] = dict(self.direccion, edad=ahora - self.t_direccion) if self.direccion else None
+            f['volante_can'] = ({'grados': self.volante_can, 'edad': ahora - self.t_volante_can,
+                                 'tipo': self.tipo_volante_can} if self.t_volante_can is not None else None)
         f['proceso'] = self.proceso.foto() if self.proceso else None
         return f
 
@@ -237,6 +258,10 @@ class GuardianHMI(Node):
         t_zona = dp('topico_zona', '/zone/speed_limit').value
         t_lat = dp('topico_limites_lat', '/guardian/steering_limits').value
         self.diag_name = dp('diagnostics_name', 'control/guardian').value
+        t_dir = dp('topico_direccion', '/vehicle/steering_report').value
+        relacion = float(dp('relacion_direccion', 15.0).value)
+        self._t_can = dp('topico_volante_can', '/spdg/steering_angle').value
+        self._escala_can = float(dp('escala_volante_can', 1.0).value)
 
         self.proceso = ProcesoGuardian(paquete, launch, al_salir=self._guardian_termino)
         params = {
@@ -246,6 +271,9 @@ class GuardianHMI(Node):
             'defaults': self.defaults,
             'fuentes_velocidad': FUENTES_VELOCIDAD,
             'fuentes_direccion': FUENTES_DIRECCION,
+            'relacion_direccion': relacion,
+            'topico_direccion': t_dir,
+            'topico_volante_can': self._t_can,
         }
         self.estado = EstadoHMI(params, self.proceso)
         e = self.estado
@@ -256,6 +284,11 @@ class GuardianHMI(Node):
         e.topico(t_isa, 1)
         e.topico('/guardian/alert', 0)
         e.topico('/diagnostics', 10)
+        self._t_dir = t_dir
+        if SteeringReport is not None:
+            e.topico(t_dir, 50)
+        if self._t_can:
+            e.topico(self._t_can, 50)
 
         latched = QoSProfile(depth=1, reliability=ReliabilityPolicy.RELIABLE,
                              durability=DurabilityPolicy.TRANSIENT_LOCAL)
@@ -266,6 +299,12 @@ class GuardianHMI(Node):
         self.create_subscription(String, '/guardian/alert', self._alerta, 10)
         self.create_subscription(Bool, '/guardian/enable', self._enable, latched)
         self.create_subscription(DiagnosticArray, '/diagnostics', self._diag, 10)
+        if SteeringReport is not None:
+            self.create_subscription(SteeringReport, t_dir, self._direccion, qos_profile_sensor_data)
+        else:
+            self.get_logger().warn(f'av_msgs no esta disponible: no leo {t_dir}; el volante usara {self._t_can}')
+        # el tipo del topico CAN no se conoce de antemano: se busca hasta que aparezca un publicador
+        self._timer_can = self.create_timer(1.0, self._buscar_volante_can) if self._t_can else None
 
         self.pub_enable = self.pub_reset = self.pub_falla = None
         if self.permitir_mandos:
@@ -319,6 +358,33 @@ class GuardianHMI(Node):
             self.estado.alerta_id += 1
             self.estado.alertas.append({'id': self.estado.alerta_id, 't': time.time(), 'texto': m.data})
             self.estado.topicos['/guardian/alert'].marca()
+
+    def _direccion(self, m):
+        with self.estado.lock:
+            self.estado.direccion = {'angle': _num(m.angle), 'commanded': _num(m.commanded_angle), 'valid': bool(m.valid)}
+            self.estado.t_direccion = time.monotonic()
+            self.estado.topicos[self._t_dir].marca()
+
+    def _buscar_volante_can(self):
+        for nombre, tipos in self.get_topic_names_and_types():
+            if nombre != self._t_can:
+                continue
+            tipo = next((t for t in tipos if t in TIPOS_VOLANTE_CAN), None)
+            if tipo is None:
+                self.get_logger().warn(f'{self._t_can} es {tipos}; el volante solo lee Float64/Float32 ahi', once=True)
+                return
+            self.create_subscription(TIPOS_VOLANTE_CAN[tipo], self._t_can, self._volante_can, qos_profile_sensor_data)
+            with self.estado.lock:
+                self.estado.tipo_volante_can = tipo
+            self.get_logger().info(f'Volante CAN: suscrito a {self._t_can} ({tipo})')
+            self._timer_can.cancel()
+            return
+
+    def _volante_can(self, m):
+        with self.estado.lock:
+            self.estado.volante_can = _num(m.data * self._escala_can)
+            self.estado.t_volante_can = time.monotonic()
+            self.estado.topicos[self._t_can].marca()
 
     def _enable(self, m):
         with self.estado.lock:

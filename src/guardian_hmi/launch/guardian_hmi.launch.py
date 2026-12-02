@@ -11,6 +11,7 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, LogInfo, TimerAction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
+from launch_ros.parameter_descriptions import ParameterValue
 
 
 def generate_launch_description():
@@ -24,6 +25,8 @@ def generate_launch_description():
         DeclareLaunchArgument('steer_source', default_value='steering_report', description='steering_report | yaw_rate'),
         DeclareLaunchArgument('log_csv', default_value='/tmp/guardian_log.csv'),
         DeclareLaunchArgument('use_sim_time', default_value='false'),
+        DeclareLaunchArgument('relacion_direccion', default_value='15.0', description='grados de volante por grado de rueda'),
+        DeclareLaunchArgument('escala_volante_can', default_value='1.0', description='/spdg/steering_angle * esto = grados de volante'),
     ]
     hmi = Node(
         package='guardian_hmi', executable='guardian_hmi', name='guardian_hmi', output='screen',
@@ -31,6 +34,8 @@ def generate_launch_description():
             'puerto': lc('puerto'), 'host': lc('host'), 'permitir_mandos': lc('permitir_mandos'),
             'arrancar_guardian': lc('arrancar_guardian'), 'speed_source': lc('speed_source'),
             'steer_source': lc('steer_source'), 'log_csv': lc('log_csv'), 'use_sim_time': lc('use_sim_time'),
+            'relacion_direccion': ParameterValue(lc('relacion_direccion'), value_type=float),
+            'escala_volante_can': ParameterValue(lc('escala_volante_can'), value_type=float),
         }],
     )
     link = TimerAction(period=1.5, actions=[LogInfo(msg=[
