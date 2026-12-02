@@ -199,6 +199,7 @@ class EstadoHMI:
         self.env = None
         self.lat = None
         self.zona = None
+        self.t_zona = None
         self.isa_kmh = None
         self.enabled = None
         self.falla_externa = False
@@ -222,7 +223,6 @@ class EstadoHMI:
                 'params': self.params,
                 'env': self.env,
                 'lat': self.lat,
-                'zona': self.zona,
                 'isa_kmh': self.isa_kmh,
                 'enabled': self.enabled,
                 'falla_externa': self.falla_externa,
@@ -231,6 +231,7 @@ class EstadoHMI:
                 'topicos': [fr.resumen(n) for n, fr in self.topicos.items()],
             }
             ahora = time.monotonic()
+            f['zona'] = dict(self.zona, edad=ahora - self.t_zona) if self.zona else None
             f['direccion'] = dict(self.direccion, edad=ahora - self.t_direccion) if self.direccion else None
             f['volante_can'] = ({'grados': self.volante_can, 'edad': ahora - self.t_volante_can,
                                  'tipo': self.tipo_volante_can} if self.t_volante_can is not None else None)
@@ -346,6 +347,7 @@ class GuardianHMI(Node):
     def _zona(self, m):
         with self.estado.lock:
             self.estado.zona = {'zone_id': int(m.zone_id), 'limit_mps': _num(m.limit_mps), 'valid': bool(m.valid)}
+            self.estado.t_zona = time.monotonic()
             self.estado.topicos[self._t_zona].marca()
 
     def _isa(self, m):
