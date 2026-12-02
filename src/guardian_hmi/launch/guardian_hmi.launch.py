@@ -1,14 +1,14 @@
-"""HMI del Guardian v3. Abre el navegador y, si se pide, arranca el Guardian desde la HMI.
+"""HMI del Guardian v3. Levanta el servidor web e imprime el link; el navegador lo abres tu.
 
   ros2 launch guardian_hmi guardian_hmi.launch.py                       # solo HMI; el Guardian se inicia con el boton
   ros2 launch guardian_hmi guardian_hmi.launch.py arrancar_guardian:=true speed_source:=can steer_source:=yaw_rate
-  ros2 launch guardian_hmi guardian_hmi.launch.py abrir_navegador:=false puerto:=8095
+  ros2 launch guardian_hmi guardian_hmi.launch.py puerto:=8095
 
 El Guardian lo lanza la HMI como proceso hijo (no este launch), asi el boton Detener lo puede apagar.
+No se intenta abrir ningun navegador (en los equipos del vehiculo no esta permitido).
 """
 from launch import LaunchDescription
-from launch.actions import DeclareLaunchArgument, ExecuteProcess, TimerAction
-from launch.conditions import IfCondition
+from launch.actions import DeclareLaunchArgument, LogInfo, TimerAction
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 
@@ -23,7 +23,6 @@ def generate_launch_description():
         DeclareLaunchArgument('speed_source', default_value='bsm', description='bsm | can'),
         DeclareLaunchArgument('steer_source', default_value='steering_report', description='steering_report | yaw_rate'),
         DeclareLaunchArgument('log_csv', default_value='/tmp/guardian_log.csv'),
-        DeclareLaunchArgument('abrir_navegador', default_value='true'),
         DeclareLaunchArgument('use_sim_time', default_value='false'),
     ]
     hmi = Node(
@@ -34,6 +33,8 @@ def generate_launch_description():
             'steer_source': lc('steer_source'), 'log_csv': lc('log_csv'), 'use_sim_time': lc('use_sim_time'),
         }],
     )
-    navegador = TimerAction(period=2.0, actions=[ExecuteProcess(
-        cmd=['xdg-open', ['http://localhost:', lc('puerto'), '/']], output='log', condition=IfCondition(lc('abrir_navegador')))])
-    return LaunchDescription(args + [hmi, navegador])
+    link = TimerAction(period=1.5, actions=[LogInfo(msg=[
+        '\n\n    HMI del Guardian lista. Abre en el navegador:  http://localhost:', lc('puerto'), '/\n'
+        '    Desde otra compu: ssh -L ', lc('puerto'), ':localhost:', lc('puerto'),
+        ' <usuario>@<ip> y abre el mismo link en esa compu.\n'])])
+    return LaunchDescription(args + [hmi, link])
