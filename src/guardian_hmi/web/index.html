@@ -428,7 +428,9 @@ function pintarEstado(f, env, congelado) {
 }
 
 /* =====================================================================
-   Velocimetro: el letrero de limite viaja sobre el arco hasta el tope
+   Velocimetro: el letrero de limite muestra lo que publica guardian_isa_bridge en
+   /zone/speed_limit (el limite ISA que le llega al Guardian) y viaja sobre el arco
+   hasta ese valor; sin dato valido y fresco muestra el tope efectivo del Guardian
    ===================================================================== */
 const DIAL = {cx: 220, cy: 218, r: 160, a0: 135, barrido: 270};
 const NS = "http://www.w3.org/2000/svg";
@@ -448,15 +450,13 @@ function construirDial() {
   D.sobre = el("path", {fill: "none", stroke: css("--limp"), "stroke-width": 6, opacity: .9}, s);
   D.vel = el("path", {fill: "none", stroke: css("--nominal"), "stroke-width": 22, "stroke-linecap": "round"}, s);
   D.marcas = el("g", {}, s);
-  D.zona = el("path", {fill: "none", stroke: css("--zona"), "stroke-width": 3, "stroke-dasharray": "3 4"}, s);
-  D.isa = el("g", {}, s);
-  el("circle", {r: 5, fill: css("--isa")}, D.isa);
   D.num = el("text", {x: DIAL.cx, y: DIAL.cy + 18, "text-anchor": "middle", fill: css("--tinta"), "font-family": css("--f-cond"), "font-weight": 600, "font-size": 104}, s);
   D.uni = el("text", {x: DIAL.cx, y: DIAL.cy + 48, "text-anchor": "middle", fill: css("--tenue"), "font-family": css("--f-texto"), "font-size": 17}, s);
   D.uni.textContent = "km/h";
   D.sub = el("text", {x: DIAL.cx, y: DIAL.cy + 118, "text-anchor": "middle", fill: css("--limita"), "font-family": css("--f-cond"), "font-weight": 600, "font-size": 20}, s);
   // letrero de limite (blanco, anillo rojo, numero negro)
   D.letrero = el("g", {style: "transition:transform .35s ease-out"}, s);
+  el("title", {}, D.letrero);
   el("circle", {r: 36, fill: css("--letrero"), stroke: css("--letrero-anillo"), "stroke-width": 8}, D.letrero);
   D.letreroNum = el("text", {y: 11, "text-anchor": "middle", fill: css("--letrero-tinta"), "font-family": css("--f-cond"), "font-weight": 700, "font-size": 32}, D.letrero);
   escalaDibujada = null;
@@ -488,8 +488,9 @@ function pintarDial(f, env, congelado) {
   }
   const v = hay ? (env.speed || 0) * KMH : 0;
   const cap = hay && env.speed_cap !== null ? env.speed_cap * KMH : null;
-  const zona = f.zona && f.zona.valid && f.zona.limit_mps ? f.zona.limit_mps * KMH : null;
-  const isa = f.isa_kmh;
+  // limite del bridge: valid, > 0 y fresco (el Guardian lo da por viejo a los 500 ms)
+  const zona = f.zona && f.zona.valid && f.zona.limit_mps > 0 && !(f.zona.edad > 0.5) ? f.zona.limit_mps * KMH : null;
+  const isa = Number.isFinite(f.isa_kmh) && f.isa_kmh > 0 ? f.isa_kmh : null;   // NaN / null = sin dato
   const necesario = Math.max(v, cap || 0, zona || 0, isa || 0) * 1.35;
   if (necesario > escala) escala = Math.ceil(necesario / 10) * 10;
   dibujarMarcas();
@@ -507,15 +508,16 @@ function pintarDial(f, env, congelado) {
     D.banda.setAttribute("d", arco(ang(inicio), ang(cap), DIAL.r + 17));
     D.sobre.setAttribute("d", arco(ang(cap), DIAL.a0 + DIAL.barrido, DIAL.r + 17));
     D.banda.style.opacity = .9; D.sobre.style.opacity = .55;
-    const [lx, ly] = pt(ang(cap), DIAL.r);
+  } else { D.banda.style.opacity = 0; D.sobre.style.opacity = 0; }
+  // letrero: el limite que publica guardian_isa_bridge; si no hay, el tope efectivo del Guardian
+  const letrero = zona !== null ? zona : activo && cap !== null ? cap : null;
+  if (letrero !== null) {
+    const [lx, ly] = pt(ang(letrero), DIAL.r);
     D.letrero.setAttribute("transform", `translate(${lx.toFixed(1)} ${ly.toFixed(1)})`);
     D.letrero.style.opacity = 1;
-    D.letreroNum.textContent = Math.round(cap);
-  } else { D.banda.style.opacity = 0; D.sobre.style.opacity = 0; D.letrero.style.opacity = 0; }
-  if (zona !== null) { D.zona.setAttribute("d", arco(ang(zona) - 2.5, ang(zona) + 2.5, DIAL.r - 15)); D.zona.style.opacity = 1; }
-  else D.zona.style.opacity = 0;
-  if (isa !== null && isa !== undefined) { const [ix, iy] = pt(ang(isa), DIAL.r - 15); D.isa.setAttribute("transform", `translate(${ix} ${iy})`); D.isa.style.opacity = 1; }
-  else D.isa.style.opacity = 0;
+    D.letreroNum.textContent = Math.round(letrero);
+    D.letrero.querySelector("title").textContent = zona !== null ? `Límite ISA ${Math.round(zona)} km/h (de /zone/speed_limit)` : `Sin límite del bridge: tope efectivo ${Math.round(cap)} km/h`;
+  } else D.letrero.style.opacity = 0;
   D.num.textContent = hay ? Math.round(v) : "--";
   D.sub.textContent = hay && env.speed_limit_active ? "Frenando hacia el tope" : (hay && !env.active ? "Sin límites aplicados" : "");
   D.sub.setAttribute("fill", hay && !env.active ? css("--tenue") : css("--limita"));
@@ -524,8 +526,8 @@ function pintarDial(f, env, congelado) {
   $("frenoTxt").textContent = (hay ? (b > 0.004 ? "−" : "") + b.toFixed(2) : "--") + " m/s²";
   $("frenoBarra").style.width = (100 * b / fmax).toFixed(1) + "%";
   $("dTope").firstChild.nodeValue = cap !== null ? Math.round(cap) : "--";
-  $("dZona").firstChild.nodeValue = f.zona ? (f.zona.valid && f.zona.limit_mps ? Math.round(f.zona.limit_mps * KMH) : "sin dato") : "--";
-  $("dIsa").firstChild.nodeValue = isa !== null && isa !== undefined ? Math.round(isa) : "--";
+  $("dZona").firstChild.nodeValue = zona !== null ? Math.round(zona) : f.zona ? "sin dato" : "--";
+  $("dIsa").firstChild.nodeValue = isa !== null ? Math.round(isa) : "--";
   $("velSub").textContent = cap !== null && activo ? `el freno empieza en ${Math.round(inicio)} km/h` : "";
 }
 
@@ -1068,9 +1070,9 @@ class Simulador {
     const MAX = 8.34, PISO = 4.0, L = 2.9, ALAT = 2.94, GMAX = 0.52;
     // perfil de manejo: acelera, pasa el tope, frena, curvas
     const objetivo = (6 + 5.5 * Math.sin(this.t / 7) + 2.5 * Math.sin(this.t / 2.3)) ;
-    // zona: alterna 30 y 20 km/h; el ISA la sigue con algo de retraso
-    const zona = (Math.floor(this.t / 22) % 2 === 0) ? 8.33 : 5.56;
-    const isa = (Math.floor((this.t - 3) / 22) % 2 === 0) ? 30 : 20;
+    // ISA cambia entre 40, 30 y 20 km/h; el bridge lo pasa a /zone/speed_limit en m/s
+    const isa = [40, 30, 20][Math.floor(this.t / 15) % 3];
+    const zona = isa / 3.6;
     for (let i = 0; i < 2; i++) this.marca("zona"); if (Math.random() < dt) this.marca("isa");
     let env = null, lat = null, diag = null, enabledOut = this.vivo ? this.enabled : null;
     // el conductor gira el volante: curvas lentas y correcciones
@@ -1129,7 +1131,7 @@ class Simulador {
       direccion: {angle: this.rueda, commanded: ruedaObjetivo, valid: true, edad: 0.02},
       volante_can: {grados: this.rueda * 15 * 180 / Math.PI + 1.5, edad: 0.02, tipo: "std_msgs/msg/Float64"},
       params: {freno_max_mps2: 1.0, giro_max_rad: 0.52, relacion_direccion: 15, topico_direccion: "/vehicle/steering_report", topico_volante_can: "/spdg/steering_angle", mandos: true, defaults: {speed_source: "can", steer_source: "steering_report", log_csv: "/tmp/guardian_log.csv"}},
-      env, lat, zona: {zone_id: zona > 7 ? 12 : 13, limit_mps: zona, valid: true}, isa_kmh: isa, enabled: enabledOut,
+      env, lat, zona: {zone_id: isa, limit_mps: zona, valid: true, edad: 0.05}, isa_kmh: isa, enabled: enabledOut,
       falla_externa: this.falla, diag, alertas: this.alertas,
       topicos: [t("/guardian/envelope", "env", 50), t("/guardian/steering_limits", "lat", 50), t("/zone/speed_limit", "zona", 10),
         t("/guardian_isa/speed_limit_kmh", "isa", 1), {nombre: "/guardian/alert", hz: 0, edad: this.tAlerta ? Date.now() / 1000 - this.tAlerta : null, esperado_hz: 0, n: this.alertaId},
