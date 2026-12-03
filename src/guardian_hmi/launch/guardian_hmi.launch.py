@@ -3,12 +3,16 @@
   ros2 launch guardian_hmi guardian_hmi.launch.py                       # solo HMI; el Guardian se inicia con el boton
   ros2 launch guardian_hmi guardian_hmi.launch.py arrancar_guardian:=true speed_source:=bsm steer_source:=yaw_rate
   ros2 launch guardian_hmi guardian_hmi.launch.py puerto:=8095
+  ros2 launch guardian_hmi guardian_hmi.launch.py lanzar_bridge_isa:=false   # si ya corre el bridge aparte
 
 El Guardian lo lanza la HMI como proceso hijo (no este launch), asi el boton Detener lo puede apagar.
+Este launch tambien levanta guardian_isa_bridge (/guardian_isa/speed_limit_kmh -> /zone/speed_limit), que es
+el que le da el limite ISA al Guardian y al letrero del velocimetro. Vive mientras viva la HMI.
 No se intenta abrir ningun navegador (en los equipos del vehiculo no esta permitido).
 """
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, LogInfo, TimerAction
+from launch.conditions import IfCondition
 from launch.substitutions import LaunchConfiguration
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
@@ -27,6 +31,8 @@ def generate_launch_description():
         DeclareLaunchArgument('use_sim_time', default_value='false'),
         DeclareLaunchArgument('relacion_direccion', default_value='15.0', description='grados de volante por grado de rueda'),
         DeclareLaunchArgument('escala_volante_can', default_value='1.0', description='/spdg/steering_angle * esto = grados de volante'),
+        DeclareLaunchArgument('lanzar_bridge_isa', default_value='true',
+                              description='levanta guardian_isa_bridge (/zone/speed_limit); false si ya corre aparte'),
     ]
     hmi = Node(
         package='guardian_hmi', executable='guardian_hmi', name='guardian_hmi', output='screen',
@@ -38,8 +44,14 @@ def generate_launch_description():
             'escala_volante_can': ParameterValue(lc('escala_volante_can'), value_type=float),
         }],
     )
+    # ISA (km/h) -> /zone/speed_limit (m/s): el limite que baja el tope del Guardian y mueve el letrero
+    bridge_isa = Node(
+        package='guardian_isa_bridge', executable='isa_zone_bridge', name='guardian_isa_bridge', output='screen',
+        parameters=[{'use_sim_time': lc('use_sim_time')}],
+        condition=IfCondition(lc('lanzar_bridge_isa')),
+    )
     link = TimerAction(period=1.5, actions=[LogInfo(msg=[
         '\n\n    HMI del Guardian lista. Abre en el navegador:  http://localhost:', lc('puerto'), '/\n'
         '    Desde otra compu: ssh -L ', lc('puerto'), ':localhost:', lc('puerto'),
         ' <usuario>@<ip> y abre el mismo link en esa compu.\n'])])
-    return LaunchDescription(args + [hmi, link])
+    return LaunchDescription(args + [hmi, bridge_isa, link])
