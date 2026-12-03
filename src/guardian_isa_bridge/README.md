@@ -9,8 +9,9 @@ Conecta **Guardian ISA** con el **límite de zona del Guardian v3**.
 /zone/speed_limit               guardian_msgs/ZoneSpeedLimit  → guardian_supervisor_v3_node
 ```
 
-El Guardian v3 solo puede **bajar** su tope con este límite (`max_longitudinal_speed_mps` sigue siendo el tope
-duro) y solo lo lee con `zone_limit_enabled: true` en `guardian_v3.yaml`.
+Con dato válido, este límite **manda el tope** del Guardian v3: si sube, el tope sube al instante; si baja, el tope
+baja en rampa (`zone_decel_mps2`). `max_longitudinal_speed_mps` solo se usa cuando no hay dato (respaldo).
+El Guardian lo lee con `zone_limit_enabled: true` en `guardian_v3.yaml`.
 
 ## Reglas
 

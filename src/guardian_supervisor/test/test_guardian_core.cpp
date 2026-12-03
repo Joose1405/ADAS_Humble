@@ -172,6 +172,41 @@ int main() {
     CHECK(o.brake_request > -0.05, "la peticion de freno al entrar a LIMP es ~0 (rampa gradual, sin golpe)");
   }
 
+  std::puts("9) Limite de zona (ISA): manda el tope, sube al instante y baja en rampa");
+  {
+    Params q = P; q.max_speed = 8.34; q.smoothing_start_speed = 0.9 * 8.34; q.zone_decel = 1.0; q.zone_hold = 2.0;
+    auto zona = [](double v, bool valido, double lim) { Input in = good(v); in.zone_enabled = true; in.zone_valid = valido; in.zone_limit = lim; return in; };
+    Guardian g(q);
+    Output o;
+    for (int k = 0; k < 10; ++k) o = g.step(zona(5.0, true, 50.0 / 3.6), dt);
+    CHECK(std::abs(o.speed_cap - 50.0 / 3.6) < 1e-9, "ISA 50 con max_longitudinal 30: el tope es 50 (ya no se topa en 30)");
+    o = g.step(zona(0.9 * 50.0 / 3.6 - 0.01, true, 50.0 / 3.6), dt);
+    CHECK(o.brake_request == 0.0, "con tope 50 no frena por debajo del 90 % (45 km/h)");
+    o = g.step(zona(50.0 / 3.6, true, 50.0 / 3.6), dt);
+    CHECK(std::abs(o.brake_request + q.speed_brake_max) < 1e-9, "en el tope 50 pide el freno maximo");
+    o = g.step(zona(0.95 * 50.0 / 3.6, true, 50.0 / 3.6), dt);
+    CHECK(std::abs(o.brake_request + 0.5 * q.speed_brake_max) < 1e-6, "a la mitad de la franja (47.5 km/h) pide la mitad del freno");
+    // baja de 50 a 20: rampa de 1 m/s2
+    o = g.step(zona(5.0, true, 20.0 / 3.6), dt);
+    CHECK(std::abs(o.speed_cap - (50.0 / 3.6 - 1.0 * dt)) < 1e-9, "ISA baja a 20: el tope baja en rampa (1 m/s2), sin escalon");
+    for (int k = 0; k < 500; ++k) o = g.step(zona(5.0, true, 20.0 / 3.6), dt);
+    CHECK(std::abs(o.speed_cap - 20.0 / 3.6) < 1e-9, "despues de la rampa el tope queda en 20");
+    // sube de 20 a 60: al instante
+    o = g.step(zona(5.0, true, 60.0 / 3.6), dt);
+    CHECK(std::abs(o.speed_cap - 60.0 / 3.6) < 1e-9, "ISA sube a 60: el tope sube al instante");
+    // deja de llegar: conserva 2 s y despues respaldo = max_longitudinal (30), bajando en rampa
+    for (int k = 0; k < 50; ++k) o = g.step(zona(5.0, false, 0.0), dt);
+    CHECK(std::abs(o.speed_cap - 60.0 / 3.6) < 1e-9 && o.zone_stale, "sin dato: conserva el ultimo limite durante zone_hold");
+    for (int k = 0; k < 60; ++k) o = g.step(zona(5.0, false, 0.0), dt);
+    CHECK(o.speed_cap < 60.0 / 3.6 && o.speed_cap > 8.34, "vencida la retencion: baja en rampa hacia el respaldo");
+    for (int k = 0; k < 1000; ++k) o = g.step(zona(5.0, false, 0.0), dt);
+    CHECK(std::abs(o.speed_cap - 8.34) < 1e-9, "respaldo = max_longitudinal_speed_mps (30 km/h)");
+    // sin zona habilitada: como siempre
+    Guardian h(q);
+    for (int k = 0; k < 10; ++k) o = h.step(good(5.0), dt);
+    CHECK(std::abs(o.speed_cap - 8.34) < 1e-9, "zone_enabled=false: el tope es max_longitudinal_speed_mps");
+  }
+
   std::printf("\n%s (%d fallos)\n", g_fail ? "HAY FALLOS" : "TODO OK", g_fail);
   return g_fail ? 1 : 0;
 }

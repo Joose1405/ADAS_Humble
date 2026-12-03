@@ -1200,7 +1200,7 @@ class Simulador {
         if (this.estado === 3 && this.recuperando > 0 && !this.falla) { this.recuperando -= dt; if (this.recuperando <= 0) { this.estado = 2; this.capLimp = null; } }
         // tope de zona: baja a 1 m/s2, sube de inmediato
         this.zonaEff = zona >= this.zonaEff ? zona : Math.max(zona, this.zonaEff - 1.0 * dt);
-        let cap = Math.min(MAX, this.zonaEff);
+        let cap = this.zonaEff;   // manda el ISA (MAX solo es el respaldo sin zona)
         if (this.estado === 3) { this.capLimp = Math.max(PISO, this.capLimp - 1.0 * dt); cap = this.capLimp; }
         const activo = this.estado !== 0;
         // el "conductor" sigue su objetivo; el freno del Guardian empuja hacia el tope
