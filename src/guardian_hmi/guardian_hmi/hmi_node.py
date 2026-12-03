@@ -25,6 +25,9 @@ Sirve (http.server de la stdlib; la pagina no usa librerias externas):
   /              pagina HTML
   /eventos       Server-Sent Events con el estado agregado a tasa_hmi_hz (20 Hz)
   /estado.json   el mismo estado, una vez
+  /volantes.json volantes en imagen de carpeta_volantes: {"volantes": [{"id", "nombre", "url"}], "centro": url | null}
+                 (centro.<ext> es el logo opcional del centro del volante Taycan, no un volante)
+  /volantes/<archivo>  la imagen (.png .svg .webp .jpg)
   /mando (POST)  {"accion": "iniciar", "speed_source": "can|bsm", "steer_source": "steering_report|yaw_rate",
                   "log_csv": "/tmp/guardian_log.csv" | ""}
                  {"accion": "detener"} | {"accion": "enable", "valor": bool} | {"accion": "reset"}
@@ -37,7 +40,8 @@ Parametros: puerto (8095), host (127.0.0.1), tasa_hmi_hz (20), permitir_mandos (
   diagnostics_name (control/guardian), freno_max_mps2 (1.0), giro_max_rad (0.52),
   topico_direccion (/vehicle/steering_report), relacion_direccion (15.0 = 7.8 rad de volante / 0.52 de rueda),
   topico_volante_can (/spdg/steering_angle; vacio = no leerlo), escala_volante_can (1.0: el valor por esto da
-  grados de volante).
+  grados de volante), estilo_volante (clasico | taycan | img:<archivo>; el de cada navegador manda si ya
+  eligio uno), carpeta_volantes ("paquete" = web/volantes instalado; o una ruta con tus imagenes).
 """
 import collections
 import json
@@ -79,6 +83,33 @@ def _pagina():
     except Exception:
         pass
     return Path(__file__).resolve().parent.parent / 'web' / 'index.html'   # arbol fuente: guardian_hmi/web
+
+
+TIPOS_IMAGEN = {'.png': 'image/png', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.jpg': 'image/jpeg',
+                '.jpeg': 'image/jpeg'}
+
+
+def listar_volantes(carpeta):
+    """Imagenes de volante en la carpeta: {archivo: Path}. Solo archivos con extension de imagen."""
+    try:
+        return {p.name: p for p in sorted(Path(carpeta).iterdir())
+                if p.is_file() and p.suffix.lower() in TIPOS_IMAGEN and not p.name.startswith('.')
+                and p.stem.lower() != 'centro'}
+    except OSError:
+        return {}
+
+
+def buscar_centro(carpeta):
+    """Logo opcional del centro del volante: centro.png / .svg / .webp / .jpg en la carpeta."""
+    for ext in TIPOS_IMAGEN:
+        p = Path(carpeta) / ('centro' + ext)
+        if p.is_file():
+            return p
+    return None
+
+
+def _nombre_volante(archivo):
+    return Path(archivo).stem.replace('_', ' ').replace('-', ' ').strip().capitalize() or archivo
 
 
 def _num(x):
@@ -263,6 +294,9 @@ class GuardianHMI(Node):
         relacion = float(dp('relacion_direccion', 15.0).value)
         self._t_can = dp('topico_volante_can', '/spdg/steering_angle').value
         self._escala_can = float(dp('escala_volante_can', 1.0).value)
+        estilo_volante = dp('estilo_volante', 'clasico').value or 'clasico'
+        carpeta = dp('carpeta_volantes', 'paquete').value or 'paquete'
+        self.carpeta_volantes = _pagina().parent / 'volantes' if carpeta == 'paquete' else Path(carpeta).expanduser()
 
         self.proceso = ProcesoGuardian(paquete, launch, al_salir=self._guardian_termino)
         params = {
@@ -275,6 +309,7 @@ class GuardianHMI(Node):
             'relacion_direccion': relacion,
             'topico_direccion': t_dir,
             'topico_volante_can': self._t_can,
+            'estilo_volante': estilo_volante,
         }
         self.estado = EstadoHMI(params, self.proceso)
         e = self.estado
@@ -456,7 +491,7 @@ class GuardianHMI(Node):
             self.proceso.detener(espera_s=4.0)
 
 
-def crear_servidor(estado, host, puerto, tasa_hz, pagina, mando=None):
+def crear_servidor(estado, host, puerto, tasa_hz, pagina, mando=None, carpeta_volantes=None):
     """Servidor HTTP. Separado del nodo para poder probarlo sin ROS."""
 
     class Manejador(BaseHTTPRequestHandler):
@@ -480,6 +515,23 @@ def crear_servidor(estado, host, puerto, tasa_hz, pagina, mando=None):
                 self._enviar(200, pagina.read_bytes(), 'text/html; charset=utf-8')
             elif ruta == '/estado.json':
                 self._enviar(200, json.dumps(estado.foto()), 'application/json')
+            elif ruta == '/volantes.json':
+                lista = [{'id': 'img:' + n, 'nombre': _nombre_volante(n), 'url': 'volantes/' + n}
+                         for n in (listar_volantes(carpeta_volantes) if carpeta_volantes else {})]
+                centro = buscar_centro(carpeta_volantes) if carpeta_volantes else None
+                self._enviar(200, json.dumps({'volantes': lista, 'centro': 'volantes/' + centro.name if centro else None}),
+                             'application/json')
+            elif ruta.startswith('/volantes/'):
+                # solo archivos que esten en la lista (nada de ../ ni rutas fuera de la carpeta)
+                permitidos = listar_volantes(carpeta_volantes) if carpeta_volantes else {}
+                centro = buscar_centro(carpeta_volantes) if carpeta_volantes else None
+                if centro:
+                    permitidos[centro.name] = centro
+                p = permitidos.get(ruta[len('/volantes/'):])
+                if p:
+                    self._enviar(200, p.read_bytes(), TIPOS_IMAGEN[p.suffix.lower()])
+                else:
+                    self._enviar(404, 'No encontrado', 'text/plain; charset=utf-8')
             elif ruta == '/eventos':
                 self.send_response(200)
                 self.send_header('Content-Type', 'text/event-stream')
@@ -519,7 +571,7 @@ def crear_servidor(estado, host, puerto, tasa_hz, pagina, mando=None):
 def main(args=None):
     rclpy.init(args=args)
     nodo = GuardianHMI()
-    srv = crear_servidor(nodo.estado, nodo.host, nodo.puerto, nodo.tasa, _pagina(), nodo.mando)
+    srv = crear_servidor(nodo.estado, nodo.host, nodo.puerto, nodo.tasa, _pagina(), nodo.mando, nodo.carpeta_volantes)
     threading.Thread(target=srv.serve_forever, daemon=True).start()
     try:
         rclpy.spin(nodo)

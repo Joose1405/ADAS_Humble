@@ -31,6 +31,10 @@ def generate_launch_description():
         DeclareLaunchArgument('use_sim_time', default_value='false'),
         DeclareLaunchArgument('relacion_direccion', default_value='15.0', description='grados de volante por grado de rueda'),
         DeclareLaunchArgument('escala_volante_can', default_value='1.0', description='/spdg/steering_angle * esto = grados de volante'),
+        DeclareLaunchArgument('estilo_volante', default_value='clasico',
+                              description='clasico | taycan | img:<archivo> (cada navegador puede elegir otro)'),
+        DeclareLaunchArgument('carpeta_volantes', default_value='paquete',
+                              description='paquete = web/volantes instalado, o la ruta de una carpeta con imagenes'),
         DeclareLaunchArgument('lanzar_bridge_isa', default_value='true',
                               description='levanta guardian_isa_bridge (/zone/speed_limit); false si ya corre aparte'),
     ]
@@ -42,6 +46,8 @@ def generate_launch_description():
             'steer_source': lc('steer_source'), 'log_csv': lc('log_csv'), 'use_sim_time': lc('use_sim_time'),
             'relacion_direccion': ParameterValue(lc('relacion_direccion'), value_type=float),
             'escala_volante_can': ParameterValue(lc('escala_volante_can'), value_type=float),
+            'estilo_volante': ParameterValue(lc('estilo_volante'), value_type=str),
+            'carpeta_volantes': ParameterValue(lc('carpeta_volantes'), value_type=str),
         }],
     )
     # ISA (km/h) -> /zone/speed_limit (m/s): el limite que baja el tope del Guardian y mueve el letrero

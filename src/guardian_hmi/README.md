@@ -23,6 +23,13 @@ HMI web para **ver y operar** el Guardian v3 (`guardian_supervisor_v3_node`) des
   También muestra `/spdg/steering_angle` del puente CAN si está publicado (el tipo, Float64 o Float32, se
   detecta al aparecer; `escala_volante_can` lo convierte a grados de volante). Si no hay reporte de
   dirección, el volante usa ese valor.
+- **Cambiar de volante**: el botón *Volante* que está abajo del volante pasa al siguiente (*Clásico*, *Taycan*
+  y las imágenes que agregues). Cambia solo el dibujo; los límites, la aguja, los avisos y la gráfica son los mismos con cualquiera. Cada
+  navegador recuerda el que elegiste. Para el default de todos: `estilo_volante:=taycan` (o `clasico`).
+  Para **agregar un volante** pon una imagen cuadrada, centrada, derecha y con fondo transparente en
+  `web/volantes/` y recompila, o en tu propia carpeta y lanza con `carpeta_volantes:=/ruta`; ver
+  `web/volantes/LEEME.md`. Un archivo `centro.png` en esa carpeta pone un logo en el centro del volante
+  Taycan (no se sube al repo: está en `.gitignore`).
 - **Historia** de 30 s, 1 min o 3 min: velocidad, tope, zona, ISA y freno, con bandas de estado. Al pasar el
   cursor ves los valores de ese instante. La tecla P pausa.
 - **Alertas** de `/guardian/alert` y los mandos que diste, **causas activas** (máscara `reason`) y
@@ -55,7 +62,7 @@ ros2 launch guardian_hmi guardian_hmi.launch.py arrancar_guardian:=true speed_so
 
 Argumentos del launch: `puerto` (8095), `host` (127.0.0.1), `permitir_mandos` (true), `arrancar_guardian`
 (false), `speed_source` (can), `steer_source`, `log_csv` (/tmp/guardian_log.csv), `use_sim_time`,
-`lanzar_bridge_isa` (true).
+`estilo_volante` (clasico), `carpeta_volantes` (paquete), `lanzar_bridge_isa` (true).
 El launch no abre ningún navegador: imprime el link y tú lo abres.
 
 El launch también levanta **`guardian_isa_bridge`**, que convierte `/guardian_isa/speed_limit_kmh` en
