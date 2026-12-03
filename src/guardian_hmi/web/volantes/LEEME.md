@@ -10,10 +10,10 @@ Cada imagen de esta carpeta aparece como un volante más en el botón **Volante*
 
 ## Logo del centro
 
-Si pones un archivo llamado **`centro.png`** (o `.svg`, `.webp`, `.jpg`), se dibuja en el círculo del centro del
-volante **Taycan** y los grados pasan abajo del volante para no taparlo. No aparece como volante en el botón.
-Usa PNG con fondo transparente. `centro.*` está en `.gitignore`: el logo de una marca no se sube al repo
-(es público). Ponlo solo en la compu del carro.
+**`centro.png`** (también sirve `.svg`, `.webp` o `.jpg`) es el logo que se dibuja en el círculo del centro del
+volante **Taycan**; con ese volante los grados se leen abajo para no taparlo. No aparece como volante en el botón.
+Para cambiar el logo, reemplaza el archivo (PNG con fondo transparente; si el logo es negro, dale un fondo claro
+para que se vea sobre el centro oscuro).
 
 ## Después de agregar
 

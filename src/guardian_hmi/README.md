@@ -28,8 +28,8 @@ HMI web para **ver y operar** el Guardian v3 (`guardian_supervisor_v3_node`) des
   navegador recuerda el que elegiste. Para el default de todos: `estilo_volante:=taycan` (o `clasico`).
   Para **agregar un volante** pon una imagen cuadrada, centrada, derecha y con fondo transparente en
   `web/volantes/` y recompila, o en tu propia carpeta y lanza con `carpeta_volantes:=/ruta`; ver
-  `web/volantes/LEEME.md`. Un archivo `centro.png` en esa carpeta pone un logo en el centro del volante
-  Taycan (no se sube al repo: está en `.gitignore`).
+  `web/volantes/LEEME.md`. El volante Taycan lleva el logo de `web/volantes/centro.png` en el centro y
+  los grados abajo; para cambiar el logo, reemplaza ese archivo.
 - **Historia** de 30 s, 1 min o 3 min: velocidad, tope, zona, ISA y freno, con bandas de estado. Al pasar el
   cursor ves los valores de ese instante. La tecla P pausa.
 - **Alertas** de `/guardian/alert` y los mandos que diste, **causas activas** (máscara `reason`) y

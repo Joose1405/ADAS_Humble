@@ -696,10 +696,10 @@ function dibujarRueda(id) {
   estiloVolante = est;
   colocarLectura();
 }
-// con logo al centro, los grados se leen abajo del volante para no taparlo
+// el volante Taycan lleva el logo al centro: los grados se leen abajo del volante para no taparlo
 function colocarLectura() {
   if (!V.num) return;
-  const abajo = !!(CENTRO_VOLANTE && ESTILOS_VOLANTE[estiloVolante]?.conLogo);
+  const abajo = !!ESTILOS_VOLANTE[estiloVolante]?.conLogo;
   $("volanteSvg").setAttribute("viewBox", abajo ? "0 0 320 336" : "0 0 320 300");
   V.num.setAttribute("y", abajo ? VO.cy + VO.rAro + 38 : VO.cy + 9);
   V.lado.setAttribute("y", abajo ? VO.cy + VO.rAro + 56 : VO.cy + 27);
