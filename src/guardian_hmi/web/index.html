@@ -121,6 +121,12 @@ details.consola[open] summary::after{content:"Ocultar"}
 .lienzo-vol{position:relative;height:130px}
 .lienzo-vol canvas{position:absolute;inset:0;width:100%;height:100%}
 
+.vol-figura{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+.b-estilo-vol{background:var(--panel-2);border:1px solid var(--linea);border-radius:999px;padding:7px 16px;color:var(--tenue);font:400 14px/1 var(--f-texto);cursor:pointer;display:flex;align-items:center;gap:6px}
+.b-estilo-vol b{color:var(--tinta);font:600 15px/1 var(--f-cond)}
+.b-estilo-vol span{font-size:18px;line-height:0;color:var(--tinta)}
+.b-estilo-vol:hover{filter:brightness(1.15)}
+
 /* ---------- linea de tiempo ---------- */
 .cab-tiempo{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:8px}
 .cab-tiempo h2{margin:0}
@@ -266,7 +272,10 @@ body.destello::after{content:"";position:fixed;inset:0;pointer-events:none;box-s
     <section class="panel ancho" aria-labelledby="hVol">
       <h2 id="hVol">Volante<span id="volSub">giro medido</span></h2>
       <div class="volante">
-        <svg id="volanteSvg" viewBox="0 0 320 300" role="img" aria-label="Volante"></svg>
+        <div class="vol-figura">
+          <svg id="volanteSvg" viewBox="0 0 320 300" role="img" aria-label="Volante"></svg>
+          <button type="button" class="b-estilo-vol" id="bVolante" title="Cambia solo el dibujo; los límites y avisos son los mismos">Volante: <b id="nomVolante">Clásico</b><span aria-hidden="true">›</span></button>
+        </div>
         <div class="vol-info">
           <div class="aviso-vol" id="avisoVol" role="status" aria-live="polite">Sin dato de dirección<small id="avisoVolSub">Esperando /vehicle/steering_report.</small></div>
           <div class="datos">
@@ -619,6 +628,109 @@ function arcoV(p1, p2, r) {
   const [x1, y1] = pv(p1, r), [x2, y2] = pv(p2, r);
   return `M${x1.toFixed(1)} ${y1.toFixed(1)} A${r} ${r} 0 ${p2 - p1 > 180 ? 1 : 0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`;
 }
+/* ---------- estilos de volante ----------
+   Cada estilo dibuja el volante en el grupo que gira, centrado en (0, 0) y con la parte de arriba hacia
+   -y (radio del aro VO.rAro = 98). Debe dejar V.aroLuz (aro que se pinta ambar/rojo con el aviso) y
+   V.marca (marca de las 12). Los limites, la aguja y los avisos no dependen del estilo.
+   Para agregar uno dibujado, agrega una entrada aqui. Para agregar una imagen no hace falta codigo:
+   pon el archivo en web/volantes (ver el README). */
+const ESTILOS_VOLANTE = {
+  clasico: {nombre: "Clásico", dibujar(g) {
+    el("circle", {cx: 0, cy: 0, r: VO.rAro, fill: "none", stroke: "#0d171f", "stroke-width": 20}, g);
+    V.aroLuz = el("circle", {cx: 0, cy: 0, r: VO.rAro, fill: "none", stroke: css("--linea"), "stroke-width": 3}, g);
+    for (const a of [0, 180]) { const t = a * Math.PI / 180; el("line", {x1: 30 * Math.cos(t), y1: 30 * Math.sin(t), x2: (VO.rAro - 8) * Math.cos(t), y2: (VO.rAro - 8) * Math.sin(t), stroke: "#0d171f", "stroke-width": 18, "stroke-linecap": "round"}, g); }
+    el("line", {x1: 0, y1: 30, x2: 0, y2: VO.rAro - 8, stroke: "#0d171f", "stroke-width": 22, "stroke-linecap": "round"}, g);
+    el("circle", {cx: 0, cy: 0, r: 40, fill: css("--panel-2"), stroke: "#0d171f", "stroke-width": 6}, g);
+    V.marca = el("rect", {x: -6, y: -VO.rAro - 11, width: 12, height: 22, rx: 3, fill: css("--limita")}, g);
+  }},
+  taycan: {nombre: "Taycan", dibujar(g) {
+    // piel oscura, aro grueso, dos brazos con botoneras, brazo doble abajo y centro grande
+    const piel = "#1b1f23", borde = "#0a0c0e", luz = "#3a4148", boton = "#111417";
+    const d = el("defs", {}, g);
+    const gr = el("radialGradient", {id: "volTaycanAro", cx: "50%", cy: "40%", r: "60%"}, d);
+    el("stop", {offset: "0%", "stop-color": "#3b4248"}, gr); el("stop", {offset: "100%", "stop-color": "#1a1e22"}, gr);
+    el("circle", {cx: 0, cy: 0, r: VO.rAro, fill: "none", stroke: borde, "stroke-width": 26}, g);
+    el("circle", {cx: 0, cy: 0, r: VO.rAro, fill: "none", stroke: "url(#volTaycanAro)", "stroke-width": 22}, g);
+    el("circle", {cx: 0, cy: 0, r: VO.rAro + 9, fill: "none", stroke: luz, "stroke-width": 1, opacity: .7}, g);
+    // costura de las 12
+    for (const x of [-3, 3]) el("line", {x1: x, y1: -VO.rAro - 10, x2: x, y2: -VO.rAro + 10, stroke: luz, "stroke-width": 1, "stroke-dasharray": "2 2"}, g);
+    // brazos laterales con botonera (el derecho es el espejo del izquierdo)
+    for (const lado of [-1, 1]) {
+      const b = el("g", {transform: `scale(${lado} 1)`}, g);
+      el("path", {d: "M-34 -16 C-50 -22 -70 -24 -90 -16 L-90 20 C-72 30 -52 28 -34 18 Z", fill: piel, stroke: borde, "stroke-width": 2, "stroke-linejoin": "round"}, b);
+      el("path", {d: "M-40 -10 C-52 -15 -66 -16 -80 -11 L-80 15 C-66 21 -52 20 -40 13 Z", fill: boton, stroke: luz, "stroke-width": 1}, b);
+      el("rect", {x: -71, y: -6, width: 7, height: 15, rx: 3.5, fill: "#22272c", stroke: luz, "stroke-width": .8}, b);   // rodillo
+      el("circle", {cx: -55, cy: -5, r: 3.2, fill: "none", stroke: luz, "stroke-width": .9}, b);
+      el("circle", {cx: -55, cy: 9, r: 3.2, fill: "none", stroke: luz, "stroke-width": .9}, b);
+      el("circle", {cx: -46, cy: 2, r: 2.4, fill: "none", stroke: luz, "stroke-width": .9}, b);
+    }
+    // brazo doble de abajo
+    for (const x of [-1, 1]) el("path", {d: `M${x * 6} 36 L${x * 17} 36 L${x * 13} ${VO.rAro - 8} L${x * 6} ${VO.rAro - 8} Z`, fill: piel, stroke: borde, "stroke-width": 2, "stroke-linejoin": "round"}, g);
+    // centro
+    el("circle", {cx: 0, cy: 0, r: 44, fill: piel, stroke: borde, "stroke-width": 3}, g);
+    el("circle", {cx: 0, cy: 0, r: 33, fill: "#171a1e", stroke: luz, "stroke-width": 1, opacity: .9}, g);
+    el("circle", {cx: 34, cy: 40, r: 9, fill: boton, stroke: luz, "stroke-width": 1}, g);   // perilla de modo
+    if (CENTRO_VOLANTE) el("image", {href: CENTRO_VOLANTE, x: -16, y: -20, width: 32, height: 40, preserveAspectRatio: "xMidYMid meet"}, g);
+    V.aroLuz = el("circle", {cx: 0, cy: 0, r: VO.rAro + 11, fill: "none", stroke: css("--linea"), "stroke-width": 3}, g);
+    V.marca = el("rect", {x: -2.5, y: -VO.rAro - 11, width: 5, height: 22, rx: 2, fill: css("--limita")}, g);
+  }, conLogo: true},
+};
+let CENTRO_VOLANTE = null;    // url de centro.<ext> en la carpeta de volantes (logo opcional del centro)
+const VOLANTES_IMAGEN = {};   // id -> {nombre, url}; vienen de volantes.json (carpeta web/volantes)
+let estiloVolante = (() => { try { return localStorage.getItem("guardian.volante") || ""; } catch (e) { return ""; } })();
+let estiloElegido = !!estiloVolante;   // el usuario ya eligio uno en este navegador
+function dibujarRueda(id) {
+  const g = V.rueda; if (!g) return;
+  g.innerHTML = "";
+  const img = VOLANTES_IMAGEN[id];
+  if (img) {
+    // la imagen va centrada, con la parte de arriba del volante hacia arriba y fondo transparente
+    const lado = 2 * (VO.rAro + 14);
+    el("image", {href: img.url, x: -lado / 2, y: -lado / 2, width: lado, height: lado, preserveAspectRatio: "xMidYMid meet"}, g);
+    V.aroLuz = el("circle", {cx: 0, cy: 0, r: VO.rAro + 16, fill: "none", stroke: css("--linea"), "stroke-width": 3}, g);
+    V.marca = el("rect", {x: -3, y: -VO.rAro - 22, width: 6, height: 14, rx: 2, fill: css("--limita")}, g);
+    estiloVolante = id; colocarLectura(); return;
+  }
+  const est = ESTILOS_VOLANTE[id] ? id : "clasico";
+  ESTILOS_VOLANTE[est].dibujar(g);
+  estiloVolante = est;
+  colocarLectura();
+}
+// con logo al centro, los grados se leen abajo del volante para no taparlo
+function colocarLectura() {
+  if (!V.num) return;
+  const abajo = !!(CENTRO_VOLANTE && ESTILOS_VOLANTE[estiloVolante]?.conLogo);
+  $("volanteSvg").setAttribute("viewBox", abajo ? "0 0 320 336" : "0 0 320 300");
+  V.num.setAttribute("y", abajo ? VO.cy + VO.rAro + 38 : VO.cy + 9);
+  V.lado.setAttribute("y", abajo ? VO.cy + VO.rAro + 56 : VO.cy + 27);
+}
+function listaVolantes() { return [...Object.keys(ESTILOS_VOLANTE), ...Object.keys(VOLANTES_IMAGEN)]; }
+function nombreVolante(id) { return (ESTILOS_VOLANTE[id] || VOLANTES_IMAGEN[id] || {}).nombre || id; }
+function llenarSelectorVolante() {
+  const n = listaVolantes().length;
+  $("nomVolante").textContent = nombreVolante(estiloVolante);
+  $("bVolante").setAttribute("aria-label", `Volante ${nombreVolante(estiloVolante)}; ${n} disponibles. Cambiar al siguiente`);
+}
+function siguienteVolante() {
+  const l = listaVolantes(), i = l.indexOf(estiloVolante);
+  elegirVolante(l[(i + 1) % l.length], true);
+}
+function elegirVolante(id, guardar) {
+  dibujarRueda(id); llenarSelectorVolante();
+  if (guardar) { estiloElegido = true; try { localStorage.setItem("guardian.volante", estiloVolante); } catch (e) { /* sin almacenamiento */ } }
+}
+async function cargarVolantesImagen() {
+  try {
+    const r = await fetch("volantes.json", {cache: "no-store"});
+    if (!r.ok) return;
+    const datos = await r.json();
+    for (const v of (Array.isArray(datos) ? datos : datos.volantes || [])) VOLANTES_IMAGEN[v.id] = {nombre: v.nombre, url: v.url};
+    if (datos.centro) { CENTRO_VOLANTE = datos.centro; dibujarRueda(estiloVolante); }
+  } catch (e) { return; }   // demo o sin carpeta: solo los dibujados
+  llenarSelectorVolante();
+  if (VOLANTES_IMAGEN[estiloGuardado()]) elegirVolante(estiloGuardado(), false);
+}
+function estiloGuardado() { try { return localStorage.getItem("guardian.volante") || ""; } catch (e) { return ""; } }
 function construirVolante() {
   const s = $("volanteSvg"); s.innerHTML = "";
   V.pista = el("path", {fill: "none", stroke: css("--panel-2"), "stroke-width": 14, "stroke-linecap": "round"}, s);
@@ -633,15 +745,11 @@ function construirVolante() {
   V.ptr = el("path", {d: "M0 8 L-8 -6 L8 -6 Z", fill: css("--tinta")}, s);
   // el volante (gira)
   V.rueda = el("g", {style: "transition:transform .08s linear"}, s);
-  V.aro = el("circle", {cx: 0, cy: 0, r: VO.rAro, fill: "none", stroke: "#0d171f", "stroke-width": 20}, V.rueda);
-  V.aroLuz = el("circle", {cx: 0, cy: 0, r: VO.rAro, fill: "none", stroke: css("--linea"), "stroke-width": 3}, V.rueda);
-  for (const a of [0, 180]) { const t = a * Math.PI / 180; el("line", {x1: 30 * Math.cos(t), y1: 30 * Math.sin(t), x2: (VO.rAro - 8) * Math.cos(t), y2: (VO.rAro - 8) * Math.sin(t), stroke: "#0d171f", "stroke-width": 18, "stroke-linecap": "round"}, V.rueda); }
-  el("line", {x1: 0, y1: 30, x2: 0, y2: VO.rAro - 8, stroke: "#0d171f", "stroke-width": 22, "stroke-linecap": "round"}, V.rueda);
-  el("circle", {cx: 0, cy: 0, r: 40, fill: css("--panel-2"), stroke: "#0d171f", "stroke-width": 6}, V.rueda);
-  V.marca = el("rect", {x: -6, y: -VO.rAro - 11, width: 12, height: 22, rx: 3, fill: css("--limita")}, V.rueda);
+  dibujarRueda(estiloVolante);
   // lectura al centro (no gira)
   V.num = el("text", {x: VO.cx, y: VO.cy + 9, "text-anchor": "middle", fill: css("--tinta"), "font-family": css("--f-cond"), "font-weight": 600, "font-size": 28}, s);
   V.lado = el("text", {x: VO.cx, y: VO.cy + 27, "text-anchor": "middle", fill: css("--tenue"), "font-family": css("--f-texto"), "font-size": 12}, s);
+  colocarLectura();
   V.escala = null;
 }
 function nivelVolante(f, env, congelado, a) {
@@ -664,6 +772,8 @@ const histVol = [];
 function pintarVolante(f, env, congelado) {
   const rel = f.params?.relacion_direccion || 15, gmax = Math.max(f.params?.giro_max_rad || 0.52, 0.1);
   const topeVol = gmax * rel * RAD;                         // grados de volante a tope
+  if (!estiloElegido && f.params?.estilo_volante && f.params.estilo_volante !== estiloVolante
+      && (ESTILOS_VOLANTE[f.params.estilo_volante] || VOLANTES_IMAGEN[f.params.estilo_volante])) elegirVolante(f.params.estilo_volante, false);
   const d = f.direccion, can = f.volante_can;
   const dirFresca = d && d.edad < 0.5 && d.angle !== null;
   const canFresco = can && can.edad < 0.5 && can.grados !== null;
@@ -1090,7 +1200,7 @@ class Simulador {
         if (this.estado === 3 && this.recuperando > 0 && !this.falla) { this.recuperando -= dt; if (this.recuperando <= 0) { this.estado = 2; this.capLimp = null; } }
         // tope de zona: baja a 1 m/s2, sube de inmediato
         this.zonaEff = zona >= this.zonaEff ? zona : Math.max(zona, this.zonaEff - 1.0 * dt);
-        let cap = Math.min(MAX, this.zonaEff);
+        let cap = this.zonaEff;   // manda el ISA (MAX solo es el respaldo sin zona)
         if (this.estado === 3) { this.capLimp = Math.max(PISO, this.capLimp - 1.0 * dt); cap = this.capLimp; }
         const activo = this.estado !== 0;
         // el "conductor" sigue su objetivo; el freno del Guardian empuja hacia el tope
@@ -1142,7 +1252,11 @@ class Simulador {
 }
 
 /* ---------- arranque ---------- */
-function arrancar() { construirDial(); construirAbanico(); construirVolante(); requestAnimationFrame(cuadro); conectar(); }
+function arrancar() {
+  construirDial(); construirAbanico(); construirVolante(); llenarSelectorVolante();
+  $("bVolante").onclick = siguienteVolante;
+  cargarVolantesImagen(); requestAnimationFrame(cuadro); conectar();
+}
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(arrancar, arrancar); else arrancar();
 </script>
 </body>

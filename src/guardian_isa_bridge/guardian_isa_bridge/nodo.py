@@ -6,8 +6,8 @@
         v   km/h -> m/s, NaN/invalido -> valid=false, republica a 10 Hz mientras el dato este fresco
   /zone/speed_limit              guardian_msgs/ZoneSpeedLimit (lo lee guardian_supervisor_v3_node)
 
-El Guardian solo usa este limite para BAJAR el tope (max_longitudinal_speed_mps sigue siendo el limite duro),
-y solo si corre con zone_limit_enabled:=true.
+Con dato valido este limite MANDA el tope del Guardian (sube al instante, baja en rampa); max_longitudinal_speed_mps
+es solo el respaldo sin dato. El Guardian lo lee si corre con zone_limit_enabled:=true.
 
 Parametros:
   topico_entrada     (/guardian_isa/speed_limit_kmh)

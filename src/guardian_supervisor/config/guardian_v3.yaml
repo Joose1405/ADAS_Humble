@@ -5,7 +5,7 @@ guardian_v3:
     enabled: false                # false = el Guardian NO limita nada (tambien por /guardian/enable)
 
     # ---------------- limite de velocidad ----------------
-    max_longitudinal_speed_mps: 8.34   # 30 km/h
+    max_longitudinal_speed_mps: 8.34   # 30 km/h. Tope cuando NO hay limite ISA (respaldo). Con ISA manda el ISA.
     speed_brake_max_mps2: 1.0           # magnitud maxima de la peticion (el PC logro ~-1.3 con -2.5 pedido)
 
     # ---------------- limite lateral ----------------
@@ -24,7 +24,9 @@ guardian_v3:
     steering_limits_topic: "/guardian/steering_limits"
 
     # ---------------- limite de velocidad de zona (nodo externo, /zone/speed_limit a 10 Hz) ----------------
-    # max_longitudinal_speed_mps sigue siendo el TOPE DURO: la zona solo puede bajarlo, nunca subirlo.
+    # El limite de zona (Guardian ISA via guardian_isa_bridge) MANDA el tope: si sube, el tope sube al instante;
+    # si baja, el tope baja en rampa (zone_decel_mps2). Puede quedar arriba o abajo de max_longitudinal_speed_mps,
+    # que solo se usa cuando no hay dato de zona (respaldo).
     # El inicio del freno es siempre el 90 % del limite efectivo (igual que antes con el tope fijo).
     zone_limit_enabled: true            # false = el tope es siempre max_longitudinal_speed_mps (como antes)
     zone_limit_topic: "/zone/speed_limit"
@@ -32,7 +34,8 @@ guardian_v3:
     zone_hold_s: 2.0                    # tras dato viejo/invalido conserva el ultimo limite este tiempo. [PENDIENTE]
     zone_decel_mps2: 1.0                # el limite efectivo BAJA a lo mas esto (sin escalon); sube de inmediato. [PENDIENTE]
     zone_fallback_speed_mps: -1.0       # respaldo al expirar la retencion; <= 0 usa max_longitudinal_speed_mps. [PENDIENTE]
-                                        # OJO: si es mayor que el ultimo limite de zona, el tope SUBE al respaldo.
+                                        # OJO: si es mayor que el ultimo limite de zona, el tope SUBE al respaldo;
+                                        # si es menor, BAJA en rampa.
 
     # ---------------- modo limitado (si el Guardian pierde sus entradas) ----------------
     speed_floor_mps: 4.0                # MARCADOR DE POSICION. Referencia: DEGRADED_COAST usa 4.0 m/s. La decide el equipo.

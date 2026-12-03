@@ -11,8 +11,8 @@
 //   /guardian/reset          std_msgs/Bool   true = reinicio explicito del modo LIMITADO
 //   /guardian/external_fault std_msgs/Bool   falla declarada desde fuera (pruebas / supervisor)
 //   /zone/speed_limit        guardian_msgs/ZoneSpeedLimit  limite de velocidad de la zona (nodo externo, 10 Hz).
-//                            Opcional (zone_limit_enabled). Solo puede BAJAR el tope: max_longitudinal_speed_mps
-//                            sigue siendo el limite duro y el respaldo. Si falta, se conserva el ultimo valor
+//                            Opcional (zone_limit_enabled). Con dato valido MANDA el tope (sube al instante, baja en rampa); max_longitudinal_speed_mps
+//                            es el tope sin zona y el respaldo. Si falta, se conserva el ultimo valor
 //                            zone_hold_s y despues se usa zone_fallback_speed_mps (-1 = max_longitudinal_speed_mps).
 // Salidas:
 //   /guardian/envelope  guardian_msgs/GuardianEnvelope  (50 Hz fijo)

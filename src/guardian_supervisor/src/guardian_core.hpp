@@ -60,8 +60,9 @@ struct Params {
   double limp_decel{1.0};               // m/s2, rampa del tope hacia el piso
   double init_timeout{2.0};             // s sin velocidad valida desde el arranque -> LIMP
   double recover_hold{1.0};             // s de entradas sanas tras el reinicio -> NOMINAL
-  // ---- limite de velocidad dinamico (zona). Solo actua si Input.zone_enabled ----
-  // max_speed sigue siendo el TOPE DURO: el limite de zona nunca lo supera.
+  // ---- limite de velocidad dinamico (zona = Guardian ISA via guardian_isa_bridge). Solo actua si Input.zone_enabled ----
+  // Con dato valido el limite de zona MANDA el tope (puede quedar arriba o abajo de max_speed).
+  // max_speed es el tope sin zona y el respaldo cuando el limite de zona deja de llegar.
   double zone_hold{2.0};                // s que se conserva el ultimo limite valido si deja de llegar. [PENDIENTE]
   double zone_decel{1.0};               // m/s2, tasa maxima de BAJADA del limite efectivo (<=0: sin rampa). [PENDIENTE]
   double zone_fallback{-1.0};           // m/s, respaldo al expirar la retencion (<=0: usa max_speed). [PENDIENTE]
@@ -237,23 +238,23 @@ class Guardian {
   }
 
  private:
-  // Margen de la ley de freno para un limite L. Conserva la proporcion de siempre
-  // (inicio = smoothing_start_speed / max_speed del limite). Con L = max_speed es EXACTAMENTE
-  // max_speed - smoothing_start_speed, igual que antes del limite dinamico.
+  // Margen de la ley de freno para un limite L: misma proporcion que con el tope fijo
+  // (inicio = smoothing_start_speed / max_speed del limite, 90 %) para cualquier L, arriba o abajo de max_speed.
+  // Con L = max_speed es EXACTAMENTE max_speed - smoothing_start_speed, igual que antes del limite dinamico.
   double marginFor(double L) const {
     const double base = p_.max_speed - p_.smoothing_start_speed;
-    if (L >= p_.max_speed || p_.max_speed <= 0.0) return std::max(1e-3, base);
+    if (p_.max_speed <= 0.0) return std::max(1e-3, base);
     return std::max(1e-3, L * base / p_.max_speed);
   }
 
-  // Respaldo cuando el limite de zona no esta disponible: valor conocido, nunca mayor que max_speed.
+  // Respaldo cuando el limite de zona no esta disponible: zone_fallback si es > 0; si no, max_speed.
   double fallbackSpeed() const {
-    return (p_.zone_fallback > 0.0) ? std::min(p_.zone_fallback, p_.max_speed) : p_.max_speed;
+    return (p_.zone_fallback > 0.0) ? p_.zone_fallback : p_.max_speed;
   }
 
   // Calcula el limite efectivo lim_. Devuelve true si el limite de zona esta "viejo/invalido".
   //   sin zona (zone_enabled=false)  -> objetivo = max_speed (comportamiento anterior)
-  //   dato valido                    -> objetivo = min(limite, max_speed); se recuerda como ultimo valido
+  //   dato valido                    -> objetivo = limite de zona (manda el ISA); se recuerda como ultimo valido
   //   dato no valido                 -> conserva el ultimo valido zone_hold s; despues, el respaldo
   //                                     (si nunca hubo dato valido, el respaldo desde el inicio)
   // El limite efectivo SUBE de inmediato y BAJA como mucho zone_decel m/s2 (sin escalon).
@@ -262,7 +263,7 @@ class Guardian {
     bool stale = false;
     if (in.zone_enabled) {
       if (in.zone_valid && std::isfinite(in.zone_limit) && in.zone_limit > 0.0) {
-        zone_last_ = std::min(in.zone_limit, p_.max_speed);
+        zone_last_ = in.zone_limit;
         have_zone_ = true;
         zone_age_ = 0.0;
         target = zone_last_;

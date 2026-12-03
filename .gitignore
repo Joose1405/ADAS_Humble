@@ -6,3 +6,6 @@ log/
 # Python
 __pycache__/
 *.py[cod]
+
+# logo del centro del volante de la HMI: cada quien lo pone en su compu, no se sube
+src/guardian_hmi/web/volantes/centro.*
