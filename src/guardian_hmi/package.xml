@@ -13,6 +13,7 @@
   <exec_depend>guardian_msgs</exec_depend>
   <exec_depend>av_msgs</exec_depend>
   <exec_depend>guardian_supervisor</exec_depend>
+  <exec_depend>guardian_isa_bridge</exec_depend>
   <exec_depend>ament_index_python</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>
